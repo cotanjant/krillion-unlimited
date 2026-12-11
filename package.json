@@ -1,0 +1,10 @@
+{
+  "name": "krillion-unlimited",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unlimited deep-sea trivia game inspired by Krillion with 123 prompts, 19,575+ answers, and inline GSAP 3 animations.",
+  "scripts": {
+    "build": "node build.js",
+    "preview": "python3 -m http.server 8765 --bind 127.0.0.1"
+  }
+}

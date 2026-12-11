@@ -1,0 +1,3987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>KRILLION · Unlimited Dive</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050a14'/%3E%3Crect x='5' y='4' width='6' height='6' fill='%23ff5d8f'/%3E%3Crect x='4' y='9' width='5' height='4' fill='%23ff5d8f'/%3E%3Crect x='6' y='5' width='2' height='2' fill='%23ffffff'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --color-abyss: #050a14;
+    --color-shallow: #101d33;
+    --color-panel: rgba(16, 29, 51, 0.93);
+    --color-panel-dark: rgba(11, 21, 38, 0.9);
+    --color-line: #1b2c47;
+    --color-line-bright: #243b61;
+    --color-foam: #e8f1ff;
+    --color-drift: #7d93b8;
+    --color-lumen-pink: #ff5d8f;
+    --color-lumen-cyan: #4de3ff;
+    --tier-plankton: #8fa3c4;
+    --tier-tooclever: #ff9f43;
+    --tier-schooler: #4de3ff;
+    --tier-rare: #ff5252;
+    --tier-deepcut: #9d7bff;
+    --tier-krillion: #ffd166;
+    --tier-miss: #5d739c;
+    --font-ui: 'VT323', 'Share Tech Mono', 'Courier New', ui-monospace, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    border-radius: 0 !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-abyss);
+    color: var(--color-foam);
+    font-family: var(--font-ui);
+    user-select: none;
+    letter-spacing: 0.04em;
+  }
+
+  /* Full-screen ocean canvas */
+  #ocean-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    image-rendering: pixelated;
+  }
+
+  /* CRT scanline & vignette overlays */
+  .ds-crt {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.22) 0px,
+      rgba(0, 0, 0, 0.22) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    opacity: 0.52;
+    transition: opacity 0.25s;
+  }
+  body.no-crt .ds-crt { opacity: 0; }
+
+  .ds-vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 39;
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(2, 5, 12, 0.55) 100%);
+  }
+
+  .ds-edge-hot {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 38;
+    opacity: 0;
+    box-shadow: inset 65px 0 90px -25px rgba(255, 93, 143, 0.65),
+                inset -65px 0 90px -25px rgba(255, 93, 143, 0.65),
+                inset 0 28px 60px -20px rgba(255, 93, 143, 0.4);
+    transition: opacity 0.25s ease;
+  }
+  .ds-edge-hot.active {
+    animation: hotPulse 0.75s ease-in-out infinite;
+  }
+  @keyframes hotPulse {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+
+  /* Pixel-notched octagonal polygon containers */
+  .px-notch {
+    clip-path: polygon(
+      6px 0, calc(100% - 6px) 0,
+      calc(100% - 6px) 3px, calc(100% - 3px) 3px,
+      calc(100% - 3px) 6px, 100% 6px,
+      100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px),
+      calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px),
+      calc(100% - 6px) 100%, 6px 100%,
+      6px calc(100% - 3px), 3px calc(100% - 3px),
+      3px calc(100% - 6px), 0 calc(100% - 6px),
+      0 6px, 3px 6px,
+      3px 3px, 6px 3px
+    );
+  }
+  .px-notch-sm {
+    clip-path: polygon(
+      4px 0, calc(100% - 4px) 0,
+      100% 4px, 100% calc(100% - 4px),
+      calc(100% - 4px) 100%, 4px 100%,
+      0 calc(100% - 4px), 0 4px
+    );
+  }
+
+  /* Top Corner Controls */
+  .top-left-ctrl {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 50;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .top-right-ctrl {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 32px;
+    background: rgba(16, 29, 51, 0.88);
+    border: 1.5px solid #2a4063;
+    color: var(--color-foam);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    box-shadow: 0 2px 0 rgba(5, 10, 20, 0.85);
+  }
+  .icon-btn:hover {
+    border-color: var(--color-lumen-cyan);
+    color: var(--color-lumen-cyan);
+    background: rgba(20, 38, 66, 0.96);
+  }
+  .icon-btn:active { transform: translateY(1px); }
+  .icon-btn.hidden-in-play { transition: opacity 0.2s; }
+  body.playing .icon-btn.hidden-in-play { display: none; }
+
+  .token-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: rgba(11, 21, 38, 0.88);
+    border: 1px solid #243b61;
+    color: var(--tier-krillion);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+  }
+  .token-badge:hover { border-color: var(--tier-krillion); }
+  body.playing .token-badge { display: none; }
+
+  /* Floating Krill Mascot */
+  #krill-actor {
+    position: fixed;
+    left: clamp(28px, 18vw, 240px);
+    top: 58%;
+    width: 64px;
+    height: 64px;
+    z-index: 15;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: top 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.3s;
+  }
+  #krill-actor svg {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    animation: krillBob 2.6s ease-in-out infinite;
+  }
+  #krill-actor.hot svg {
+    animation: krillHot 0.28s ease-in-out infinite;
+  }
+  #krill-actor.diving svg {
+    animation: krillDive 0.35s ease-in-out infinite;
+  }
+  @keyframes krillBob {
+    0%, 100% { transform: translateY(0px) rotate(-4deg); }
+    50% { transform: translateY(-7px) rotate(3deg); }
+  }
+  @keyframes krillHot {
+    0%, 100% { transform: translateY(0px) rotate(-10deg) scale(1.06); }
+    50% { transform: translateY(-6px) rotate(10deg) scale(1.06); }
+  }
+  @keyframes krillDive {
+    0%, 100% { transform: translateY(0px) rotate(68deg) scale(1.04); }
+    50% { transform: translateY(5px) rotate(74deg) scale(0.98); }
+  }
+
+  /* Main Stage Layer */
+  .screen {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+  .screen.active {
+    display: flex;
+  }
+  .screen * { pointer-events: auto; }
+  .screen .pass-through { pointer-events: none; }
+
+  /* ================= START SCREEN ================= */
+  #screen-start {
+    justify-content: space-between;
+    padding: 46px 18px 24px;
+  }
+  .hero-header {
+    text-align: center;
+    margin-top: min(2vh, 18px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-title-svg {
+    width: min(500px, 88vw);
+    height: auto;
+    filter: drop-shadow(0 0 22px rgba(77, 227, 255, 0.38));
+    image-rendering: pixelated;
+  }
+  .hero-sub {
+    color: #36c9e8;
+    font-size: clamp(16px, 2.6vw, 22px);
+    font-weight: 700;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 10px rgba(77, 227, 255, 0.45), 0 1px 0 rgba(5, 10, 20, 0.4);
+  }
+  .hero-tagline {
+    color: #3d5678;
+    font-size: clamp(12px, 1.8vw, 15px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .ds-intro {
+    width: 100%;
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .htp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .htp-toggle {
+    background: none;
+    border: none;
+    color: #8ca8d0;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 4px 0;
+    text-shadow: 0 1px 4px rgba(5, 10, 20, 0.9);
+  }
+  .htp-toggle:hover { color: var(--color-lumen-cyan); }
+  .htp-box {
+    display: none;
+    background: rgba(11, 21, 38, 0.92);
+    border: 1px solid #243b61;
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #a9c0e2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .htp-box.open { display: block; }
+  .htp-box b { color: var(--color-lumen-cyan); }
+  .htp-box .pk { color: var(--color-lumen-pink); }
+  .htp-box .gd { color: var(--tier-krillion); }
+
+  /* Mode Switcher Banner (mirrors Puffer Party card slot) */
+  .mode-banner {
+    position: relative;
+    background: rgba(11, 21, 38, 0.9);
+    border: 2px solid var(--color-lumen-cyan);
+    box-shadow: 0 0 18px rgba(77, 227, 255, 0.2), inset 0 0 24px rgba(77, 227, 255, 0.05);
+    padding: 12px 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mode-badge-top {
+    position: absolute;
+    top: -11px;
+    left: 12px;
+    background: var(--color-lumen-cyan);
+    color: #050a14;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    padding: 2px 8px;
+    text-transform: uppercase;
+  }
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .mode-tab {
+    background: rgba(16, 29, 51, 0.9);
+    border: 1px solid #243b61;
+    color: var(--color-drift);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 7px 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    text-align: center;
+    transition: all 0.14s;
+  }
+  .mode-tab:hover {
+    border-color: var(--color-lumen-cyan);
+    color: var(--color-foam);
+  }
+  .mode-tab.active {
+    background: rgba(77, 227, 255, 0.16);
+    border-color: var(--color-lumen-cyan);
+    color: var(--color-lumen-cyan);
+    box-shadow: 0 0 10px rgba(77, 227, 255, 0.2);
+  }
+  .mode-desc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #9ab3d6;
+    gap: 8px;
+  }
+  .mode-desc-row .live-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--color-lumen-cyan);
+    white-space: nowrap;
+  }
+  .mode-desc-row .live-dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: var(--color-lumen-cyan);
+    box-shadow: 0 0 8px var(--color-lumen-cyan);
+  }
+
+  /* Primary Begin Descent Button (exact krillion.io cyan glow box) */
+  .btn-begin {
+    width: 100%;
+    background: rgba(13, 25, 45, 0.94);
+    border: 2px solid var(--color-lumen-cyan);
+    color: var(--color-foam);
+    font-family: inherit;
+    font-size: clamp(18px, 3vw, 22px);
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    padding: 18px 20px;
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 0 0 24px rgba(77, 227, 255, 0.3), inset 0 0 16px rgba(77, 227, 255, 0.08);
+    transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+  }
+  .btn-begin:hover {
+    background: rgba(20, 40, 70, 0.98);
+    box-shadow: 0 0 32px rgba(77, 227, 255, 0.55), inset 0 0 22px rgba(77, 227, 255, 0.16);
+  }
+  .btn-begin:active { transform: translateY(2px); }
+
+  /* Bottom Meta Bar */
+  .meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 2px;
+  }
+  .meta-dive-id {
+    font-size: 12px;
+    color: var(--color-drift);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .meta-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .meta-pill {
+    background: rgba(11, 21, 38, 0.88);
+    border: 1px solid #1b3050;
+    color: #9bb3d6;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    padding: 6px 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: border-color 0.14s, color 0.14s;
+  }
+  .meta-pill:hover {
+    border-color: var(--color-lumen-cyan);
+    color: var(--color-lumen-cyan);
+  }
+  .meta-pill.accent {
+    border-color: rgba(255, 93, 143, 0.55);
+    color: var(--color-lumen-pink);
+  }
+
+  /* ================= GAMEPLAY SCREEN ================= */
+  #screen-play {
+    justify-content: space-between;
+    padding: 12px 16px 22px;
+  }
+
+  /* Top HUD */
+  .ds-hud {
+    width: 100%;
+    max-width: 720px;
+    display: grid;
+    grid-template-columns: 126px 1fr 126px;
+    align-items: start;
+    gap: 10px;
+  }
+  .hud-card {
+    background: rgba(14, 26, 46, 0.92);
+    border: 1.5px solid #213758;
+    padding: 7px 14px 8px;
+    box-shadow: 0 4px 16px rgba(2, 5, 12, 0.55);
+  }
+  .hud-card.right { text-align: right; }
+  .hud-label {
+    font-size: 11px;
+    color: var(--color-drift);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .hud-val-depth {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-lumen-cyan);
+    text-shadow: 0 0 12px rgba(77, 227, 255, 0.55);
+    line-height: 1.1;
+  }
+  .hud-val-score {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-lumen-pink);
+    text-shadow: 0 0 12px rgba(255, 93, 143, 0.55);
+    line-height: 1.1;
+  }
+
+  .hud-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding-top: 8px;
+  }
+  .ds-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    justify-content: center;
+  }
+  .ds-dot {
+    width: 11px;
+    height: 11px;
+    background: #12233d;
+    border: 1px solid #263f66;
+    transition: background 0.25s, box-shadow 0.25s, transform 0.2s;
+  }
+  .ds-dot.cur {
+    background: var(--color-lumen-pink);
+    border-color: #ffa3bf;
+    box-shadow: 0 0 10px var(--color-lumen-pink);
+    animation: dotPulse 1.1s ease-in-out infinite;
+  }
+  .ds-dot.done {
+    background: var(--tier-krillion);
+    border-color: #fff0b3;
+    box-shadow: 0 0 6px rgba(255, 209, 102, 0.5);
+  }
+  .ds-dot.miss {
+    background: #3d4f6e;
+    border-color: #5d739c;
+  }
+  @keyframes dotPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+  }
+  .hud-prompt-meta {
+    font-size: 11px;
+    color: #9bb5d9;
+    background: rgba(11, 21, 38, 0.72);
+    padding: 2px 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* Air tanks for Endless Mode */
+  .air-tanks {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .air-tank {
+    width: 14px;
+    height: 18px;
+    border: 1.5px solid var(--color-lumen-cyan);
+    background: rgba(77, 227, 255, 0.85);
+    box-shadow: 0 0 8px rgba(77, 227, 255, 0.65);
+    position: relative;
+  }
+  .air-tank::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 3px;
+    width: 5px;
+    height: 3px;
+    background: var(--color-lumen-cyan);
+  }
+  .air-tank.empty {
+    border-color: #2b4163;
+    background: rgba(16, 29, 51, 0.5);
+    box-shadow: none;
+  }
+  .air-tank.empty::before { background: #2b4163; }
+
+  /* Center Prompt Card */
+  .prompt-stage {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 8px 0;
+  }
+
+  .ds-card {
+    width: 100%;
+    max-width: 490px;
+    background: rgba(16, 29, 51, 0.93);
+    border: 2px solid rgba(77, 227, 255, 0.42);
+    box-shadow: 0 0 0 3px rgba(77, 227, 255, 0.15), 0 18px 46px rgba(2, 6, 15, 0.72);
+    padding: 22px 26px 20px;
+    position: relative;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .ds-card.hidden {
+    display: none;
+  }
+  .ds-card-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-lumen-pink);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .ds-card-pack {
+    color: var(--color-lumen-cyan);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    opacity: 0.85;
+  }
+  .ds-card-question {
+    font-size: clamp(22px, 4.4vw, 31px);
+    font-weight: 700;
+    line-height: 1.24;
+    color: var(--color-foam);
+    letter-spacing: 0.02em;
+    margin: 0 0 12px;
+  }
+  .ds-card-hint {
+    font-size: 13px;
+    color: #93aed4;
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .ds-card-sub {
+    font-size: 12px;
+    color: var(--color-drift);
+    letter-spacing: 0.16em;
+    text-transform: lowercase;
+  }
+
+  /* Reveal / Landed View */
+  .ds-landed {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 12px 16px;
+    animation: revealPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ds-landed.active { display: flex; }
+  @keyframes revealPop {
+    0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .landed-icon-wrap {
+    width: 82px;
+    height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: krillBob 2.2s ease-in-out infinite;
+  }
+  .landed-icon-wrap svg {
+    width: 78px;
+    height: 78px;
+    image-rendering: pixelated;
+  }
+  .landed-tier {
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 800;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .landed-answer {
+    font-size: clamp(19px, 3.6vw, 25px);
+    font-weight: 700;
+    color: var(--color-foam);
+    letter-spacing: 0.04em;
+  }
+  .landed-pts {
+    font-size: clamp(16px, 3vw, 20px);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .landed-flavor {
+    font-size: 14px;
+    color: #93add1;
+    max-width: 380px;
+    line-height: 1.4;
+  }
+  .landed-fact {
+    background: rgba(255, 209, 102, 0.12);
+    border: 1px solid rgba(255, 209, 102, 0.45);
+    color: #ffe8a3;
+    font-size: 13px;
+    padding: 8px 14px;
+    max-width: 420px;
+    line-height: 1.45;
+  }
+  .btn-descend-next {
+    margin-top: 14px;
+    min-width: 210px;
+    background: rgba(13, 25, 45, 0.94);
+    border: 2px solid var(--color-lumen-cyan);
+    color: var(--color-foam);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    padding: 13px 26px;
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 0 0 20px rgba(77, 227, 255, 0.32);
+    transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+  }
+  .btn-descend-next:hover {
+    background: rgba(20, 42, 74, 0.98);
+    box-shadow: 0 0 28px rgba(77, 227, 255, 0.55);
+  }
+  .btn-descend-next:active { transform: translateY(2px); }
+
+  /* Bottom Input Dock */
+  .ds-dock-wrap {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .ds-dock-wrap.hidden { display: none; }
+
+  .ds-correction {
+    display: none;
+    background: rgba(13, 25, 45, 0.96);
+    border: 1.5px solid #2b4770;
+    padding: 9px 18px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(2, 5, 12, 0.75);
+  }
+  .ds-correction.active { display: block; animation: revealPop 0.18s ease; }
+  .ds-correction-main {
+    font-size: 16px;
+    color: #9db6d9;
+  }
+  .ds-correction-main .corr-target {
+    color: var(--color-lumen-cyan);
+    font-weight: 700;
+  }
+  .ds-correction-sub {
+    font-size: 11px;
+    color: #6b84a8;
+    letter-spacing: 0.12em;
+    margin-top: 3px;
+  }
+
+  .ds-reject {
+    display: none;
+    background: rgba(45, 14, 28, 0.94);
+    border: 1.5px solid var(--color-lumen-pink);
+    color: #ff9bb8;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    padding: 7px 16px;
+    text-transform: uppercase;
+  }
+  .ds-reject.active { display: block; animation: shakeX 0.34s ease; }
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  .ds-dock {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 56px 1fr 94px;
+    gap: 10px;
+    align-items: center;
+  }
+  .timer-ring-wrap {
+    width: 56px;
+    height: 56px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .timer-ring-wrap svg {
+    width: 56px;
+    height: 56px;
+    transform: rotate(-90deg);
+  }
+  .timer-num {
+    position: absolute;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-lumen-cyan);
+    text-shadow: 0 0 10px rgba(77, 227, 255, 0.65);
+  }
+  .ds-dock.hot .timer-num {
+    color: var(--color-lumen-pink);
+    text-shadow: 0 0 12px rgba(255, 93, 143, 0.85);
+  }
+
+  .input-box-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .ds-input {
+    width: 100%;
+    height: 48px;
+    background: rgba(11, 21, 38, 0.92);
+    border: 2px solid var(--color-lumen-cyan);
+    color: var(--color-foam);
+    font-family: inherit;
+    font-size: 19px;
+    padding: 0 14px;
+    outline: none;
+    letter-spacing: 0.04em;
+    box-shadow: 0 0 14px rgba(77, 227, 255, 0.18);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .ds-input::placeholder { color: #546c91; }
+  .ds-dock.hot .ds-input {
+    border-color: var(--color-lumen-pink);
+    box-shadow: 0 0 16px rgba(255, 93, 143, 0.3);
+  }
+
+  .ds-fuse-track {
+    width: 100%;
+    height: 4px;
+    background: rgba(27, 48, 80, 0.7);
+    overflow: hidden;
+  }
+  .ds-fuse-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--color-lumen-cyan);
+    box-shadow: 0 0 10px var(--color-lumen-cyan);
+    transition: width 0.1s linear, background-color 0.2s;
+  }
+  .ds-dock.hot .ds-fuse-bar {
+    background: var(--color-lumen-pink);
+    box-shadow: 0 0 12px var(--color-lumen-pink);
+  }
+
+  .btn-dive {
+    height: 48px;
+    margin-bottom: 8px;
+    background: #5b2339;
+    border: none;
+    border-top: 2px solid #8a3d5a;
+    border-bottom: 3px solid #381221;
+    color: #d79ab0;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.14s, transform 0.1s, box-shadow 0.14s, color 0.14s;
+  }
+  .btn-dive.ready {
+    background: var(--color-lumen-pink);
+    border-top-color: #ffa3bf;
+    border-bottom-color: #cf3a6b;
+    color: #050a14;
+    box-shadow: 0 0 18px rgba(255, 93, 143, 0.45);
+  }
+  .btn-dive.ready:hover { filter: brightness(1.08); }
+  .btn-dive:active { transform: translateY(1px); }
+
+  .dock-sub-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+    font-size: 11px;
+    color: #5c7599;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .btn-pass-quiet {
+    background: none;
+    border: 1px solid #1f3454;
+    color: #6b85ab;
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    padding: 4px 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .btn-pass-quiet:hover {
+    border-color: var(--color-lumen-pink);
+    color: var(--color-lumen-pink);
+  }
+
+  /* ================= END-OF-DIVE SCREEN ================= */
+  #screen-done {
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: linear-gradient(180deg, rgba(5, 10, 20, 0.88) 0%, rgba(5, 10, 20, 0.82) 100%);
+    padding: 24px 16px 64px;
+    justify-content: flex-start;
+  }
+  .done-col {
+    width: 100%;
+    max-width: 510px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .done-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .done-mini-logo {
+    width: 120px;
+    height: auto;
+  }
+  .done-complete-tag {
+    font-size: 12px;
+    color: var(--color-drift);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .done-score-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .done-score-left {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .done-score-svg {
+    height: 52px;
+    width: auto;
+  }
+  .done-depth-tag {
+    font-size: 17px;
+    color: var(--color-lumen-cyan);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .bell-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bell-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .bell-caption {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-lumen-cyan);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #9cb4d6;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .section-head .muted { color: #566e92; }
+  .section-head::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed #243957;
+  }
+
+  .divelog-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* The Bearing */
+  .bearing-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bearing-row {
+    display: grid;
+    grid-template-columns: 24px 68px 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 6px;
+    border-bottom: 1px solid rgba(36, 59, 97, 0.35);
+    font-size: 13px;
+    color: #5b7396;
+  }
+  .bearing-row.active {
+    color: var(--color-foam);
+    background: rgba(77, 227, 255, 0.08);
+    border-bottom-color: rgba(77, 227, 255, 0.35);
+    font-weight: 700;
+  }
+  .bearing-icon { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
+
+  /* End Action Buttons (exact solid pink COPY RESULT + solid cyan KEEP DIVING) */
+  .done-ctas {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .btn-copy-result {
+    width: 100%;
+    background: var(--color-lumen-pink);
+    border: 2px solid #050a14;
+    box-shadow: 0 0 22px rgba(255, 93, 143, 0.35), inset 0 2px 0 #ffa3bf;
+    color: #050a14;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    padding: 15px 18px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .btn-copy-result:hover { filter: brightness(1.07); }
+
+  .btn-keep-diving {
+    width: 100%;
+    background: var(--color-lumen-cyan);
+    border: 2px solid #050a14;
+    box-shadow: 0 0 22px rgba(77, 227, 255, 0.35), inset 0 2px 0 #a3f2ff;
+    color: #050a14;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    padding: 15px 18px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .btn-keep-diving:hover { filter: brightness(1.07); }
+
+  .done-secondary-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .btn-quiet {
+    background: rgba(16, 29, 51, 0.92);
+    border: 1.5px solid #243b61;
+    color: #a9c2e6;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 10px 6px;
+    cursor: pointer;
+    text-transform: uppercase;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .btn-quiet:hover {
+    border-color: var(--color-lumen-cyan);
+    color: var(--color-lumen-cyan);
+  }
+
+  /* The Catch accordion */
+  .catch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .catch-item {
+    background: rgba(12, 23, 42, 0.9);
+    border: 1px solid #1e3354;
+  }
+  .catch-head {
+    width: 100%;
+    background: none;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+    padding: 12px 14px;
+    text-align: left;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 20px 26px 1fr auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .catch-head:hover { background: rgba(77, 227, 255, 0.05); }
+  .catch-num { font-size: 12px; color: #5c769c; }
+  .catch-q {
+    grid-column: 3 / 5;
+    font-size: 11px;
+    color: #7d93b8;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .catch-ans { font-size: 17px; font-weight: 700; color: var(--color-foam); }
+  .catch-pts { font-size: 15px; font-weight: 800; }
+
+  .catch-body {
+    display: none;
+    padding: 0 14px 14px;
+    border-top: 1px dashed #1e3354;
+  }
+  .catch-item.open .catch-body { display: block; }
+
+  .catch-krillion-spotlight {
+    margin: 10px 0;
+    padding: 10px 12px;
+    background: rgba(255, 209, 102, 0.08);
+    border: 1px solid rgba(255, 209, 102, 0.38);
+  }
+  .catch-krillion-title {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--tier-krillion);
+    margin-bottom: 4px;
+  }
+  .catch-krillion-fact {
+    font-size: 12px;
+    color: #b7c9e4;
+    line-height: 1.45;
+  }
+
+  .tier-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 10px 0 8px;
+  }
+  .tier-pill {
+    background: rgba(11, 21, 38, 0.9);
+    border: 1px solid #243b61;
+    color: #93add1;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+  }
+  .tier-pill.active {
+    border-color: var(--color-foam);
+    color: var(--color-foam);
+    background: rgba(232, 241, 255, 0.12);
+  }
+
+  .catch-search {
+    width: 100%;
+    background: rgba(7, 14, 26, 0.95);
+    border: 1px solid #243b61;
+    color: var(--color-foam);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 10px;
+    outline: none;
+    margin-bottom: 8px;
+  }
+  .catch-search:focus { border-color: var(--color-lumen-cyan); }
+
+  .catch-answers-scroll {
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-right: 4px;
+  }
+  .catch-ans-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 5px 8px;
+    background: rgba(16, 29, 51, 0.55);
+  }
+  .catch-ans-row.mine {
+    border-left: 3px solid var(--color-lumen-cyan);
+    background: rgba(77, 227, 255, 0.12);
+  }
+
+  /* Logbook Footer */
+  .logbook-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .logbook-cell {
+    background: rgba(12, 23, 42, 0.88);
+    border: 1px solid #1e3354;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .logbook-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-lumen-cyan);
+  }
+  .logbook-lbl {
+    font-size: 10px;
+    color: var(--color-drift);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ================= DRAWER & MODALS ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(3, 7, 16, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    background: rgba(3, 7, 16, 0.72);
+    display: none;
+  }
+  .drawer-backdrop.open { display: block; }
+  .drawer-panel {
+    width: min(300px, 84vw);
+    height: 100%;
+    background: #091324;
+    border-right: 2px solid #213758;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #1c304f;
+    margin-bottom: 6px;
+  }
+  .drawer-link {
+    background: rgba(16, 29, 51, 0.7);
+    border: 1px solid #1d3252;
+    color: var(--color-foam);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 11px 14px;
+    text-align: left;
+    cursor: pointer;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drawer-link:hover {
+    border-color: var(--color-lumen-cyan);
+    color: var(--color-lumen-cyan);
+  }
+  .drawer-link .tag {
+    font-size: 11px;
+    color: var(--color-lumen-pink);
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 520px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: #0c172b;
+    border: 2px solid #29446e;
+    box-shadow: 0 0 36px rgba(77, 227, 255, 0.2);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #1e3354;
+    padding-bottom: 10px;
+  }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--color-lumen-cyan);
+    text-transform: uppercase;
+  }
+  .modal-close {
+    background: none;
+    border: 1px solid #2b456d;
+    color: var(--color-drift);
+    font-family: inherit;
+    font-size: 16px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+  }
+  .modal-close:hover { border-color: var(--color-lumen-pink); color: var(--color-lumen-pink); }
+
+  /* Pack & Archive grids */
+  .pack-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .pack-card {
+    background: rgba(16, 29, 51, 0.85);
+    border: 1.5px solid #233a5e;
+    padding: 13px 12px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--color-foam);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: border-color 0.14s, transform 0.1s;
+  }
+  .pack-card:hover {
+    border-color: var(--color-lumen-cyan);
+    transform: translateY(-1px);
+  }
+  .pack-card.selected {
+    border-color: var(--color-lumen-pink);
+    background: rgba(255, 93, 143, 0.12);
+  }
+  .pack-card-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-lumen-cyan);
+  }
+  .pack-card.selected .pack-card-name { color: var(--color-lumen-pink); }
+  .pack-card-meta { font-size: 11px; color: var(--color-drift); }
+  .pack-card-desc { font-size: 12px; color: #9db4d6; line-height: 1.35; }
+
+  /* Wardrobe Grid */
+  .skin-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .skin-card {
+    background: rgba(16, 29, 51, 0.85);
+    border: 1.5px solid #233a5e;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--color-foam);
+  }
+  .skin-card:hover { border-color: var(--color-lumen-cyan); }
+  .skin-card.equipped {
+    border-color: var(--tier-krillion);
+    background: rgba(255, 209, 102, 0.1);
+  }
+  .skin-preview { width: 46px; height: 46px; }
+  .skin-name { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+  .skin-cost { font-size: 11px; color: var(--tier-krillion); letter-spacing: 0.08em; }
+
+  /* Settings Rows */
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #1a2d4a;
+  }
+  .setting-label { font-size: 14px; font-weight: 700; color: var(--color-foam); }
+  .setting-sub { font-size: 11px; color: var(--color-drift); margin-top: 2px; }
+  .seg-group { display: flex; gap: 4px; }
+  .seg-btn {
+    background: #101d33;
+    border: 1px solid #243b61;
+    color: var(--color-drift);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .seg-btn.active {
+    background: rgba(77, 227, 255, 0.18);
+    border-color: var(--color-lumen-cyan);
+    color: var(--color-lumen-cyan);
+  }
+
+  /* Toast notification */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0d1d36;
+    border: 2px solid var(--color-lumen-cyan);
+    color: var(--color-foam);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    padding: 10px 18px;
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    text-transform: uppercase;
+    box-shadow: 0 0 20px rgba(77, 227, 255, 0.4);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Custom scrollbars */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #071020; }
+  ::-webkit-scrollbar-thumb { background: #263f66; border: 1px solid #071020; }
+  ::-webkit-scrollbar-thumb:hover { background: #3b5f94; }
+
+  @media (max-width: 560px) {
+    .ds-hud { grid-template-columns: 98px 1fr 98px; gap: 6px; }
+    .hud-card { padding: 6px 8px; }
+    .hud-val-depth, .hud-val-score { font-size: 19px; }
+    .ds-dock { grid-template-columns: 48px 1fr 78px; gap: 7px; }
+    .timer-ring-wrap, .timer-ring-wrap svg { width: 48px; height: 48px; }
+    .mode-tabs { grid-template-columns: repeat(2, 1fr); }
+    .pack-grid, .skin-grid { grid-template-columns: 1fr; }
+    #krill-actor { left: 16%; width: 52px; height: 52px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="ocean-canvas"></canvas>
+<div class="ds-edge-hot" id="edge-hot"></div>
+<div class="ds-vignette"></div>
+<div class="ds-crt"></div>
+
+<!-- Animated Pixel Krill Mascot -->
+<div id="krill-actor"></div>
+
+<!-- Top Left Controls -->
+<div class="top-left-ctrl">
+  <button class="icon-btn" id="btn-menu" title="Menu" aria-label="Menu">
+    <svg width="16" height="14" viewBox="0 0 16 14" fill="currentColor">
+      <rect y="0" width="16" height="2"/><rect y="6" width="16" height="2"/><rect y="12" width="16" height="2"/>
+    </svg>
+  </button>
+  <button class="token-badge" id="btn-tokens" title="Depth Tokens — open Wardrobe">
+    <span>◆</span><span id="token-count">0</span>
+  </button>
+</div>
+
+<!-- Top Right Controls -->
+<div class="top-right-ctrl">
+  <button class="icon-btn" id="btn-sound" title="Toggle Sound" aria-label="Sound">
+    <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+      <path d="M2 5h3l4-3v12l-4-3H2V5zm9 1h1v4h-1V6zm2-2h1v8h-1V4z"/>
+    </svg>
+    <svg id="icon-sound-off" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display:none">
+      <path d="M2 5h3l4-3v12l-4-3H2V5zm9 1l1 1 1-1 1 1-1 1 1 1-1 1-1-1-1 1-1-1 1-1-1-1 1-1z"/>
+    </svg>
+  </button>
+  <button class="icon-btn hidden-in-play" id="btn-settings" title="Settings" aria-label="Settings">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+      <path d="M6 1h4v2h1l2-1 2 2-1 2v1h2v4h-2v1l1 2-2 2-2-1h-1v2H6v-2H5l-2 1-2-2 1-2v-1H0V6h2V5L1 3l2-2 2 1h1V1zm2 5a2 2 0 100 4 2 2 0 000-4z"/>
+    </svg>
+  </button>
+  <button class="icon-btn hidden-in-play" id="btn-wardrobe" title="Krill Wardrobe" aria-label="Wardrobe">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+      <path d="M5 2h6l3 2-1 3-2-1v8H5V6L3 7 2 4l3-2z"/>
+    </svg>
+  </button>
+</div>
+
+<!-- ================= START SCREEN ================= -->
+<main class="screen active" id="screen-start">
+  <div class="hero-header">
+    <div id="hero-logo-mount"></div>
+    <div class="hero-sub" id="hero-sub-text">UNLIMITED DIVE</div>
+    <div class="hero-tagline" id="hero-tagline">7 prompts · 25 seconds each · rarer answers sink deeper</div>
+  </div>
+
+  <div class="ds-intro">
+    <div class="htp-row">
+      <button class="htp-toggle" id="btn-htp">▸ HOW TO PLAY</button>
+      <span style="color:#6d88ae;font-size:11px;letter-spacing:0.12em" id="pool-counter">123 PROMPTS · 19,500+ ANSWERS</span>
+    </div>
+    <div class="htp-box" id="htp-box">
+      • ANSWER EACH PROMPT BEFORE THE TIMER RUNS OUT<br/>
+      • <b>RARER ANSWERS SINK DEEPER</b> (1 PT = 10 METERS)<br/>
+      • TIERS: <b>PLANKTON 10</b> · <span style="color:#ff9f43">TOO CLEVER 15</span> · <b>SCHOOLER 30</b> · <span class="pk">RARE 60</span> · <span style="color:#9d7bff">DEEP CUT 85</span> · <span class="gd">ONE IN A KRILLION 100</span><br/>
+      • <span style="color:#ff9f43">TOO CLEVER</span> CATCHES THE OBVIOUS "CLEVER" PICK EVERYONE TRIES<br/>
+      • SMALL TYPOS AUTO-CORRECT — PRESS ENTER AGAIN TO CONFIRM<br/>
+      • PLAY <b>UNLIMITED</b> NON-REPEATING DIVES, <b>ENDLESS ABYSS</b>, ARCHIVES &amp; PACKS
+    </div>
+
+    <div class="mode-banner">
+      <div class="mode-badge-top">∞ UNLIMITED · FREE FOREVER</div>
+      <div class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="classic">CLASSIC 7</button>
+        <button class="mode-tab" data-mode="endless">ENDLESS ∞</button>
+        <button class="mode-tab" data-mode="blitz">15s BLITZ</button>
+        <button class="mode-tab" data-mode="zen">ZEN MODE</button>
+      </div>
+      <div class="mode-desc-row">
+        <span id="mode-desc-text">7 prompts · 25s timer · fresh non-repeating shuffle</span>
+        <span class="live-dot" id="active-pack-badge">ALL PACKS</span>
+      </div>
+    </div>
+
+    <button class="btn-begin" id="btn-begin">▼ BEGIN DESCENT ▼</button>
+
+    <div class="meta-bar">
+      <div class="meta-dive-id" id="meta-dive-id">DIVE #1 · BEST 0m</div>
+      <div class="meta-pills">
+        <button class="meta-pill" id="btn-open-archive">ARCHIVE ⟲</button>
+        <button class="meta-pill" id="btn-open-packs">THEMED PACKS</button>
+        <button class="meta-pill accent" id="btn-turkish-quick">TÜRKÇE 🇹🇷</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= GAMEPLAY SCREEN ================= -->
+<section class="screen" id="screen-play">
+  <header class="ds-hud">
+    <div class="hud-card px-notch">
+      <div class="hud-label">DEPTH</div>
+      <div class="hud-val-depth" id="hud-depth">0m</div>
+    </div>
+
+    <div class="hud-center">
+      <div class="ds-dots" id="hud-dots"></div>
+      <div class="hud-prompt-meta" id="hud-prompt-meta">PROMPT 1 OF 7</div>
+    </div>
+
+    <div class="hud-card right px-notch">
+      <div class="hud-label">SCORE</div>
+      <div class="hud-val-score" id="hud-score">0</div>
+    </div>
+  </header>
+
+  <div class="prompt-stage pass-through">
+    <!-- Active Question Card -->
+    <div class="ds-card px-notch" id="prompt-card">
+      <div class="ds-card-eyebrow">
+        <span id="card-eyebrow">PROMPT 1 OF 7</span>
+        <span class="ds-card-pack" id="card-pack">GEOGRAPHY</span>
+      </div>
+      <h2 class="ds-card-question" id="card-question">Loading prompt...</h2>
+      <div class="ds-card-hint" id="card-hint" style="display:none"></div>
+      <div class="ds-card-sub">▼ rarer answers sink deeper ▼</div>
+    </div>
+
+    <!-- Landed / Tier Reveal Overlay -->
+    <div class="ds-landed" id="landed-panel">
+      <div class="landed-icon-wrap" id="landed-icon"></div>
+      <h2 class="landed-tier" id="landed-tier">RARE</h2>
+      <div class="landed-answer" id="landed-answer">"Herodotus"</div>
+      <div class="landed-pts" id="landed-pts">+60 PTS · sink 600m</div>
+      <div class="landed-flavor" id="landed-flavor">Genuinely uncommon. Nice pull.</div>
+      <div class="landed-fact" id="landed-fact" style="display:none"></div>
+      <button class="btn-descend-next" id="btn-next-round">DESCEND ▼</button>
+    </div>
+  </div>
+
+  <!-- Input Dock -->
+  <div class="ds-dock-wrap" id="dock-wrap">
+    <div class="ds-correction px-notch-sm" id="correction-pill">
+      <div class="ds-correction-main">
+        “<span id="corr-from"></span>” → <span class="corr-target">“<span id="corr-to"></span>”</span>
+      </div>
+      <div class="ds-correction-sub">submit again to confirm · or edit</div>
+    </div>
+    <div class="ds-reject px-notch-sm" id="reject-pill">NOT ON THE SHEET — TRY ANOTHER ANSWER</div>
+
+    <div class="ds-dock" id="input-dock">
+      <div class="timer-ring-wrap">
+        <svg viewBox="0 0 56 56">
+          <circle cx="28" cy="28" r="23" fill="rgba(8,17,32,0.85)" stroke="#1b2f4d" stroke-width="4" />
+          <circle id="timer-arc" cx="28" cy="28" r="23" fill="none" stroke="#4de3ff" stroke-width="4"
+                  stroke-dasharray="144.51" stroke-dashoffset="0" stroke-linecap="butt" />
+        </svg>
+        <span class="timer-num" id="timer-num">25</span>
+      </div>
+
+      <div class="input-box-wrap">
+        <input type="text" id="answer-input" class="ds-input" autocomplete="off" autocorrect="off"
+               autocapitalize="off" spellcheck="false" placeholder="type one answer..." />
+        <div class="ds-fuse-track">
+          <div class="ds-fuse-bar" id="fuse-bar"></div>
+        </div>
+      </div>
+
+      <button class="btn-dive px-notch-sm" id="btn-dive">DIVE</button>
+    </div>
+
+    <div class="dock-sub-actions">
+      <span id="dock-status-hint">ENTER TO SUBMIT · FIRST ACCEPTED ANSWER COUNTS</span>
+      <button class="btn-pass-quiet" id="btn-pass">PASS (ESC)</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= END-OF-DIVE SCREEN ================= -->
+<section class="screen" id="screen-done">
+  <div class="done-col">
+    <div class="done-topbar">
+      <div id="done-mini-logo"></div>
+      <div class="done-complete-tag" id="done-complete-tag">DIVE #1 COMPLETE</div>
+    </div>
+
+    <div class="done-score-row">
+      <div class="done-score-left">
+        <div id="done-score-mount"></div>
+        <span class="done-depth-tag" id="done-depth-tag">-0m</span>
+      </div>
+      <div id="done-krill-badge" style="width:44px;height:44px"></div>
+    </div>
+
+    <div class="bell-box">
+      <svg class="bell-svg" id="bell-svg" viewBox="0 0 440 138"></svg>
+      <div class="bell-caption" id="bell-caption">BETTER THAN 50% OF DIVERS</div>
+    </div>
+
+    <div>
+      <div class="section-head"><span>DIVE LOG</span><span class="muted">DEEPER = RARER</span></div>
+      <svg class="divelog-svg" id="divelog-svg" viewBox="0 0 440 175"></svg>
+    </div>
+
+    <div>
+      <div class="section-head"><span>THE BEARING</span></div>
+      <div class="bearing-list" id="bearing-list"></div>
+    </div>
+
+    <div class="done-ctas">
+      <button class="btn-copy-result" id="btn-copy-result">COPY RESULT</button>
+      <button class="btn-keep-diving" id="btn-keep-diving">KEEP DIVING ∞</button>
+      <div class="done-secondary-row">
+        <button class="btn-quiet" id="btn-done-archive">ARCHIVE ⟲</button>
+        <button class="btn-quiet" id="btn-done-packs">THEMED PACKS →</button>
+        <button class="btn-quiet" id="btn-done-endless">ENDLESS ∞</button>
+        <button class="btn-quiet" id="btn-done-home">SURFACE MENU</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-head"><span>THE CATCH</span><span class="muted">TAP A ROUND FOR EVERY ANSWER</span></div>
+      <div class="catch-list" id="catch-list"></div>
+    </div>
+
+    <div>
+      <div class="section-head"><span>LOGBOOK</span><span class="muted" id="seen-progress-text">0 / 123 SEEN</span></div>
+      <div class="logbook-grid" id="logbook-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NAVIGATION DRAWER ================= -->
+<div class="drawer-backdrop" id="drawer">
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <span style="color:var(--color-lumen-cyan);font-size:17px;font-weight:700;letter-spacing:0.2em">DIVE IN</span>
+      <button class="modal-close" id="btn-close-drawer">✕</button>
+    </div>
+    <button class="drawer-link" data-nav="classic"><span>CLASSIC UNLIMITED</span><span class="tag">7 PROMPTS</span></button>
+    <button class="drawer-link" data-nav="endless"><span>ENDLESS ABYSS ∞</span><span class="tag">3 TANKS</span></button>
+    <button class="drawer-link" data-nav="packs"><span>THEMED PACKS</span><span class="tag">9 PACKS</span></button>
+    <button class="drawer-link" data-nav="archive"><span>ARCHIVE ⟲</span><span class="tag">REAL DIVES</span></button>
+    <button class="drawer-link" data-nav="turkish"><span>TÜRKÇE PAKET</span><span class="tag">14 SORU</span></button>
+    <button class="drawer-link" data-nav="wardrobe"><span>MY KRILLION</span><span class="tag">SKINS</span></button>
+    <button class="drawer-link" data-nav="settings"><span>SETTINGS</span><span class="tag">⚙</span></button>
+    <button class="drawer-link" data-nav="home"><span>RETURN TO SURFACE</span><span class="tag">▲</span></button>
+    <div style="margin-top:auto;padding-top:16px;font-size:11px;color:#556f94;letter-spacing:0.1em;line-height:1.6">
+      ONE IN A KRILLION.<br/>
+      UNLIMITED LOCAL EDITION.<br/>
+      <span id="drawer-stats-mini"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= THEMED PACKS MODAL ================= -->
+<div class="modal-backdrop" id="modal-packs">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">THEMED PACKS</span>
+      <button class="modal-close" data-close-modal="modal-packs">✕</button>
+    </div>
+    <div style="font-size:12px;color:#8fa6c9">Choose a pack to filter your unlimited dives — or dive into all 109 English prompts at once.</div>
+    <div class="pack-grid" id="pack-grid"></div>
+  </div>
+</div>
+
+<!-- ================= ARCHIVE MODAL ================= -->
+<div class="modal-backdrop" id="modal-archive">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">DIVE ARCHIVE ⟲</span>
+      <button class="modal-close" data-close-modal="modal-archive">✕</button>
+    </div>
+    <div style="font-size:12px;color:#8fa6c9">Authentic past Krillion daily dives, playable unlimited times with full answer sheets.</div>
+    <div class="pack-grid" id="archive-grid"></div>
+  </div>
+</div>
+
+<!-- ================= WARDROBE MODAL ================= -->
+<div class="modal-backdrop" id="modal-wardrobe">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">KRILL WARDROBE</span>
+      <button class="modal-close" data-close-modal="modal-wardrobe">✕</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9cb4d6">
+      <span>Every meter dived earns 1 Depth Token.</span>
+      <span style="color:var(--tier-krillion);font-weight:700">◆ <span id="wardrobe-tokens">0</span></span>
+    </div>
+    <div class="skin-grid" id="skin-grid"></div>
+  </div>
+</div>
+
+<!-- ================= SETTINGS MODAL ================= -->
+<div class="modal-backdrop" id="modal-settings">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">SETTINGS</span>
+      <button class="modal-close" data-close-modal="modal-settings">✕</button>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">PROMPT TIMER</div>
+        <div class="setting-sub">Seconds allowed per prompt in Classic / Packs</div>
+      </div>
+      <div class="seg-group" id="set-timer-group">
+        <button class="seg-btn" data-val="25">25s</button>
+        <button class="seg-btn" data-val="15">15s</button>
+        <button class="seg-btn" data-val="0">OFF</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">CRT SCANLINES</div>
+        <div class="setting-sub">Retro deep-sea terminal overlay</div>
+      </div>
+      <div class="seg-group" id="set-crt-group">
+        <button class="seg-btn" data-val="1">ON</button>
+        <button class="seg-btn" data-val="0">OFF</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">FORGIVING AUTOCORRECT</div>
+        <div class="setting-sub">Suggests close spelling fixes before submitting</div>
+      </div>
+      <div class="seg-group" id="set-auto-group">
+        <button class="seg-btn" data-val="1">ON</button>
+        <button class="seg-btn" data-val="0">OFF</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">SOUND EFFECTS</div>
+        <div class="setting-sub">Synthesized underwater sonar &amp; tier chimes</div>
+      </div>
+      <div class="seg-group" id="set-sound-group">
+        <button class="seg-btn" data-val="1">ON</button>
+        <button class="seg-btn" data-val="0">OFF</button>
+      </div>
+    </div>
+    <div class="setting-row" style="border-bottom:none">
+      <div>
+        <div class="setting-label">RESET SEEN PROMPTS</div>
+        <div class="setting-sub">Reshuffle all 123 prompts (keeps your tokens &amp; stats)</div>
+      </div>
+      <button class="btn-quiet" id="btn-reset-seen">RESET POOL</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">COPIED TO CLIPBOARD</div>
+
+<script>/*__GSAP_JS__*/</script>
+<script>
+// ===================== DATA INJECTION =====================
+const PROMPTS = /*__PROMPTS_JSON__*/[];
+
+// ===================== PIXEL FONT & SPRITE ENGINE =====================
+const PIXEL_FONT = {
+  'K': ['10001','10010','10100','11000','10100','10010','10001'],
+  'R': ['11110','10001','10001','11110','10100','10010','10001'],
+  'I': ['11111','00100','00100','00100','00100','00100','11111'],
+  'L': ['10000','10000','10000','10000','10000','10000','11111'],
+  'O': ['01110','10001','10001','10001','10001','10001','01110'],
+  'N': ['10001','11001','10101','10011','10001','10001','10001'],
+  '0': ['01110','10001','10011','10101','11001','10001','01110'],
+  '1': ['00100','01100','00100','00100','00100','00100','01110'],
+  '2': ['01110','10001','00001','00110','01000','10000','11111'],
+  '3': ['11110','00001','00001','01110','00001','00001','11110'],
+  '4': ['00010','00110','01010','10010','11111','00010','00010'],
+  '5': ['11111','10000','11110','00001','00001','10001','01110'],
+  '6': ['01110','10000','11110','10001','10001','10001','01110'],
+  '7': ['11111','00001','00010','00100','01000','01000','01000'],
+  '8': ['01110','10001','10001','01110','10001','10001','01110'],
+  '9': ['01110','10001','10001','01111','00001','00010','01100'],
+  ',': ['00000','00000','00000','00000','00000','00100','01000'],
+  ' ': ['000','000','000','000','000','000','000']
+};
+
+function renderPixelLogoSVG(text, opts = {}) {
+  const px = opts.px || 8;
+  const gap = opts.gap || 2;
+  const chromatic = opts.chromatic !== false;
+  const fill = opts.fill || '#e8f1ff';
+  const chars = String(text).toUpperCase().split('');
+  let totalCols = 0;
+  chars.forEach((ch, idx) => {
+    const g = PIXEL_FONT[ch] || PIXEL_FONT[' '];
+    totalCols += g[0].length + (idx < chars.length - 1 ? gap : 0);
+  });
+  const pad = chromatic ? px : 2;
+  const w = totalCols * px + pad * 2;
+  const h = 7 * px + pad * 2;
+
+  function rectsFor(dx, dy, color, opacity = 1) {
+    let xOff = pad;
+    let out = `<g fill="${color}" opacity="${opacity}">`;
+    chars.forEach((ch) => {
+      const g = PIXEL_FONT[ch] || PIXEL_FONT[' '];
+      for (let r = 0; r < g.length; r++) {
+        for (let c = 0; c < g[r].length; c++) {
+          if (g[r][c] === '1') {
+            out += `<rect x="${xOff + c * px + dx}" y="${pad + r * px + dy}" width="${px}" height="${px}"/>`;
+          }
+        }
+      }
+      xOff += (g[0].length + gap) * px;
+    });
+    return out + '</g>';
+  }
+
+  let layers = '';
+  if (chromatic) {
+    layers += rectsFor(-Math.round(px * 0.45), Math.round(px * 0.35), '#ff5d8f', 0.95);
+    layers += rectsFor(Math.round(px * 0.45), -Math.round(px * 0.3), '#4de3ff', 0.9);
+  }
+  layers += rectsFor(0, 0, fill, 1);
+  return `<svg class="${opts.cls || ''}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${layers}</svg>`;
+}
+
+const KRILL_SKINS = [
+  { id: 'classic', name: 'Classic Krill', cost: 0, body: '#ff426f', hi: '#ff9cb5', dark: '#a6173e', glow: 'rgba(255,66,111,0.75)' },
+  { id: 'cyan', name: 'Biolum Cyan', cost: 500, body: '#30d5ff', hi: '#b8f4ff', dark: '#0b688a', glow: 'rgba(77,227,255,0.8)' },
+  { id: 'gold', name: 'Solar Krill', cost: 1500, body: '#ffd166', hi: '#fff2b8', dark: '#a36f0b', glow: 'rgba(255,209,102,0.8)' },
+  { id: 'violet', name: 'Abyssal Cut', cost: 2500, body: '#a57cff', hi: '#dfd1ff', dark: '#4d2b9e', glow: 'rgba(157,123,255,0.8)' },
+  { id: 'emerald', name: 'Kelp Diver', cost: 3500, body: '#2ee59d', hi: '#b5ffe0', dark: '#0d754c', glow: 'rgba(46,229,157,0.75)' },
+  { id: 'ghost', name: 'Trench Ghost', cost: 5000, body: '#d8e9ff', hi: '#ffffff', dark: '#6d88ad', glow: 'rgba(216,233,255,0.85)' },
+  { id: 'lava', name: 'Thermal Vent', cost: 7500, body: '#ff6b2b', hi: '#ffd08a', dark: '#8c2208', glow: 'rgba(255,107,43,0.85)' },
+  { id: 'cyber', name: 'Neon Synth', cost: 10000, body: '#ff4de3', hi: '#4de3ff', dark: '#6f1173', glow: 'rgba(255,77,227,0.85)' }
+];
+
+function renderKrillSVG(skinId = 'classic') {
+  const s = KRILL_SKINS.find(x => x.id === skinId) || KRILL_SKINS[0];
+  // 16x16 curled shrimp/krill pixel art matching krillion.io
+  const map = [
+    '......222.......',
+    '....22..........',
+    '...2...222......',
+    '.....22.........',
+    '....11111.......',
+    '...1012211......',
+    '....1111111.....',
+    '......312211....',
+    '.......311211...',
+    '.......311111...',
+    '......311211....',
+    '.....111111.....',
+    '....12111.......',
+    '...3113.........',
+    '..33.3..........',
+    '................'
+  ];
+  const palette = { '0': '#050a14', '1': s.body, '2': s.hi, '3': s.dark };
+  let rects = '';
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const ch = map[y][x];
+      if (palette[ch]) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${palette[ch]}"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" style="filter:drop-shadow(0 0 8px ${s.glow})">${rects}</svg>`;
+}
+
+const TIERS = {
+  krillion:  { key: 'krillion',  name: 'ONE IN A KRILLION', short: 'Krillion',   pts: 100, color: '#ffd166', emoji: '🌟', flavor: 'Trench legend. Nobody else reached down here.' },
+  deepCut:   { key: 'deepCut',   name: 'DEEP CUT',          short: 'Deep Cut',   pts: 85,  color: '#9d7bff', emoji: '🏮', flavor: 'True obscurity. Serious abyssal depth.' },
+  rare:      { key: 'rare',      name: 'RARE',              short: 'Rare',       pts: 60,  color: '#ff5252', emoji: '🦑', flavor: 'Genuinely uncommon. Nice pull.' },
+  schooler:  { key: 'schooler',  name: 'SCHOOLER',          short: 'Schooler',   pts: 30,  color: '#4de3ff', emoji: '🐟', flavor: 'Solid — swims with the school.' },
+  tooClever: { key: 'tooClever', name: 'TOO CLEVER',        short: 'Too Clever', pts: 15,  color: '#ff9f43', emoji: '🤡', flavor: 'Felt clever — the whole school thought of it too.' },
+  plankton:  { key: 'plankton',  name: 'PLANKTON',          short: 'Plankton',   pts: 10,  color: '#8fa3c4', emoji: '🫧', flavor: 'The answer everyone blurts out.' },
+  miss:      { key: 'miss',      name: 'MISS',              short: 'Miss',       pts: 0,   color: '#5d739c', emoji: '⬛', flavor: 'Nothing bit before the line snapped.' }
+};
+
+function renderTierIconSVG(tierKey, size = 72) {
+  const t = TIERS[tierKey] || TIERS.miss;
+  const sprites = {
+    plankton: [
+      '....111.........',
+      '...12211........',
+      '...12111...11...',
+      '...11111..1211..',
+      '....111...1111..',
+      '...........11...',
+      '......1111......',
+      '.....122111.....',
+      '.....121111.....',
+      '.....111111.....',
+      '......1111......',
+      '..11............',
+      '.1211...........',
+      '..11............'
+    ],
+    tooClever: [
+      '....11....11....',
+      '...1211..1121...',
+      '..111111111111..',
+      '..110011110011..',
+      '..110011110011..',
+      '..111112211111..',
+      '..111122221111..',
+      '...1111221111...',
+      '...1101111011...',
+      '....11000011....',
+      '.....111111.....',
+      '......1111......'
+    ],
+    schooler: [
+      '.......1111.....',
+      '.....11122111...',
+      '..1.1112221111..',
+      '.11111111110111.',
+      '.111111111111111',
+      '.11111111111111.',
+      '..1.1111111111..',
+      '.....11111111...',
+      '.......1111.....'
+    ],
+    rare: [
+      '....1..1..1.....',
+      '...1...1...1....',
+      '....1.1.1.1.....',
+      '.....11111......',
+      '.....11111......',
+      '....1122211.....',
+      '....1121211.....',
+      '....1011101.....',
+      '.....11111......',
+      '.....11211......',
+      '......111.......',
+      '......121.......',
+      '.......1........'
+    ],
+    deepCut: [
+      '.......222......',
+      '......2...1.....',
+      '.....2.....1....',
+      '....1111111.....',
+      '...1122111111...',
+      '..112111111111..',
+      '..1110111111111.',
+      '..111111111111..',
+      '..11112121211...',
+      '...111111111....',
+      '....1111111.....'
+    ],
+    krillion: [
+      '.......2........',
+      '.......2........',
+      '..2...222...2...',
+      '...2..121..2....',
+      '....1112111.....',
+      '.2221222221222..',
+      '....1112111.....',
+      '...2..121..2....',
+      '..2...222...2...',
+      '.......2........',
+      '.......2........'
+    ],
+    miss: [
+      '.......11.......',
+      '.......11.......',
+      '.......11.......',
+      '.......11.......',
+      '...1...11.......',
+      '..11...11.......',
+      '..11...11.......',
+      '...11.11........',
+      '....111.........'
+    ]
+  };
+  const grid = sprites[tierKey] || sprites.miss;
+  const h = grid.length;
+  const w = grid[0].length;
+  const hiColor = tierKey === 'krillion' ? '#fff7d1' : '#ffffff';
+  let rects = '';
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const c = grid[y][x];
+      if (c === '1') rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${t.color}"/>`;
+      else if (c === '2') rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${hiColor}" opacity="0.9"/>`;
+      else if (c === '0') rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="#050a14"/>`;
+    }
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" style="filter:drop-shadow(0 0 10px ${t.color})">${rects}</svg>`;
+}
+
+// ===================== WEB AUDIO SYNTHESIZER =====================
+const SFX = {
+  ctx: null,
+  enabled: true,
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (_) {}
+  },
+  click() { this.tone(640, 0.055, 'square', 0.035); },
+  tick(hot) { this.tone(hot ? 880 : 520, 0.04, 'triangle', hot ? 0.055 : 0.025); },
+  reject() {
+    this.tone(180, 0.11, 'sawtooth', 0.06, 0);
+    this.tone(145, 0.13, 'sawtooth', 0.06, 0.09);
+  },
+  correctHint() {
+    this.tone(520, 0.08, 'triangle', 0.05, 0);
+    this.tone(660, 0.1, 'triangle', 0.05, 0.07);
+  },
+  dive(pts) {
+    if (!this.enabled) return;
+    // Bubble sweep down
+    for (let i = 0; i < 4; i++) {
+      this.tone(320 + i * 70 + Math.random() * 60, 0.08, 'sine', 0.045, i * 0.06);
+    }
+    const baseDelay = 0.28;
+    if (pts >= 100) {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 0.35, 'triangle', 0.08, baseDelay + i * 0.075));
+    } else if (pts >= 85) {
+      [392, 523.25, 659.25, 987.77].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.075, baseDelay + i * 0.08));
+    } else if (pts >= 60) {
+      [349.23, 440, 587.33].forEach((f, i) => this.tone(f, 0.26, 'triangle', 0.07, baseDelay + i * 0.08));
+    } else if (pts >= 30) {
+      [329.63, 440].forEach((f, i) => this.tone(f, 0.22, 'sine', 0.065, baseDelay + i * 0.09));
+    } else if (pts >= 15) {
+      this.tone(311, 0.14, 'square', 0.04, baseDelay);
+      this.tone(277, 0.22, 'square', 0.04, baseDelay + 0.12);
+    } else if (pts >= 10) {
+      this.tone(261.63, 0.2, 'sine', 0.055, baseDelay);
+    } else {
+      this.tone(175, 0.26, 'sawtooth', 0.05, 0.04);
+      this.tone(130, 0.32, 'sawtooth', 0.05, 0.18);
+    }
+  }
+};
+
+// ===================== OCEAN DEPTH WORLD CANVAS =====================
+const Ocean = {
+  canvas: null,
+  ctx: null,
+  w: 0,
+  h: 0,
+  dpr: 1,
+  depth: 0,
+  targetDepth: 0,
+  isDiving: false,
+  t: 0,
+  fish: [],
+  snow: [],
+  clouds: [],
+  bursts: [],
+  rings: [],
+  bubbles: [],
+  tierLines: [],
+  milestones: [
+    { d: 332,  text: 'DEEPEST SCUBA DIVE EVER · 332m' },
+    { d: 535,  text: 'EMPEROR PENGUINS DIVE THIS DEEP · 535m' },
+    { d: 1000, text: 'THE MIDNIGHT ZONE · 1,000m' },
+    { d: 1500, text: 'PRESSURE: 150x THE SURFACE' },
+    { d: 2000, text: 'SPERM WHALES DUEL GIANT SQUID HERE · 2,000m' },
+    { d: 2800, text: 'HYDROTHERMAL VENTS GLOW BELOW' },
+    { d: 3800, text: 'RMS TITANIC WRECK · 3,800m' },
+    { d: 4500, text: 'THE ABYSSAL ZONE · 4,500m' },
+    { d: 6000, text: 'THE HADAL ZONE · 6,000m' },
+    { d: 7000, text: 'TRENCH FLOOR · PERFECT CLASSIC DIVE · 7,000m' },
+    { d: 10984, text: 'CHALLENGER DEEP · 10,984m' },
+    { d: 15000, text: 'BEYOND THE REAL OCEAN · UNCHARTED ABYSS' },
+    { d: 25000, text: 'THE KRILLION CORE · 25,000m' }
+  ],
+  init() {
+    this.canvas = document.getElementById('ocean-canvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    for (let i = 0; i < 16; i++) {
+      this.fish.push({
+        x: Math.random() * 1400,
+        depth: 45 + Math.random() * 520,
+        speed: (0.25 + Math.random() * 0.55) * (Math.random() < 0.5 ? 1 : -1),
+        size: 6 + Math.random() * 8
+      });
+    }
+    for (let i = 0; i < 95; i++) {
+      this.snow.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() < 0.7 ? 1.5 : 2.5,
+        vy: 0.04 + Math.random() * 0.12,
+        ph: Math.random() * Math.PI * 2,
+        bio: Math.random() < 0.22 ? (Math.random() < 0.5 ? '#4de3ff' : '#ff5d8f') : '#7d93b8'
+      });
+    }
+    for (let i = 0; i < 6; i++) {
+      this.clouds.push({ x: Math.random(), y: 0.04 + Math.random() * 0.22, w: 64 + Math.random() * 84, spd: 0.002 + Math.random() * 0.004 });
+    }
+    requestAnimationFrame(() => this.loop());
+  },
+  resize() {
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = window.innerWidth;
+    this.h = window.innerHeight;
+    this.canvas.width = Math.floor(this.w * this.dpr);
+    this.canvas.height = Math.floor(this.h * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  },
+  spawnBurst(color, count = 28, ring = false) {
+    const cx = this.w * 0.5;
+    const cy = this.h * 0.42;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 1.8 + Math.random() * 5.2;
+      this.bursts.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color, size: 3 + Math.random() * 4 });
+    }
+    if (ring) {
+      this.rings.push({ x: cx, y: cy, r: 16, maxR: Math.min(this.w, this.h) * 0.34, color, life: 1 });
+    }
+  },
+  spawnDiveBubble() {
+    const krill = document.getElementById('krill-actor');
+    if (!krill) return;
+    const rect = krill.getBoundingClientRect();
+    this.bubbles.push({
+      x: rect.left + rect.width * 0.5 + (Math.random() - 0.5) * 18,
+      y: rect.top + rect.height * 0.35 + (Math.random() - 0.5) * 10,
+      vy: -(2.4 + Math.random() * 3.4),
+      vx: (Math.random() - 0.5) * 1.1,
+      r: 2 + Math.random() * 3.5,
+      life: 1
+    });
+  },
+  setTierLines(baseDepth) {
+    const defs = [
+      { off: 100, label: 'PLANKTON · 10', color: '#8fa3c4' },
+      { off: 150, label: 'TOO CLEVER · 15', color: '#ff9f43' },
+      { off: 300, label: 'SCHOOLER · 30', color: '#4de3ff' },
+      { off: 600, label: 'RARE · 60', color: '#ff5252' },
+      { off: 850, label: 'DEEP CUT · 85', color: '#9d7bff' },
+      { off: 1000, label: 'ONE IN A KRILLION · 100', color: '#ffd166' }
+    ];
+    this.tierLines = defs.map(x => ({ depth: baseDepth + x.off, label: x.label, color: x.color, crossed: false, flash: 0 }));
+  },
+  clearTierLines() {
+    this.tierLines = [];
+  },
+  // Pixels per meter of depth on screen
+  pxPerMeter() { return 1.85; },
+  waterlineY() {
+    const baseRatio = document.body.classList.contains('playing') ? 0.24 : 0.51;
+    return this.h * baseRatio - this.depth * this.pxPerMeter();
+  },
+  loop() {
+    this.t += 0.016;
+    if (this.isDiving && Math.random() < 0.72) {
+      this.spawnDiveBubble();
+    }
+    this.draw();
+    requestAnimationFrame(() => this.loop());
+  },
+  draw() {
+    const ctx = this.ctx;
+    const w = this.w, h = this.h;
+    const wl = this.waterlineY();
+    const d = this.depth;
+
+    // 1. Deep Ocean Background Gradient based on depth
+    const darkFactor = Math.min(1, d / 1600);
+    const topR = Math.round(24 * (1 - darkFactor) + 5 * darkFactor);
+    const topG = Math.round(74 * (1 - darkFactor) + 12 * darkFactor);
+    const topB = Math.round(112 * (1 - darkFactor) + 26 * darkFactor);
+    const botR = Math.round(10 * (1 - darkFactor) + 2 * darkFactor);
+    const botG = Math.round(28 * (1 - darkFactor) + 5 * darkFactor);
+    const botB = Math.round(52 * (1 - darkFactor) + 12 * darkFactor);
+
+    const og = ctx.createLinearGradient(0, Math.max(0, wl), 0, h);
+    og.addColorStop(0, `rgb(${topR},${topG},${topB})`);
+    og.addColorStop(0.55, `rgb(${Math.round((topR+botR)/2)},${Math.round((topG+botG)/2)},${Math.round((topB+botB)/2)})`);
+    og.addColorStop(1, `rgb(${botR},${botG},${botB})`);
+    ctx.fillStyle = og;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Sky, Sun, Clouds & Boat if waterline is visible
+    if (wl > -60) {
+      const skyH = Math.max(0, wl + 14);
+      const sg = ctx.createLinearGradient(0, 0, 0, skyH);
+      sg.addColorStop(0, '#8dbbd8');
+      sg.addColorStop(0.55, '#beddeb');
+      sg.addColorStop(1, '#e6f2f7');
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, w, skyH);
+
+      // Sun glow top-right
+      const sunX = w * 0.83, sunY = Math.max(20, wl * 0.08);
+      const sunG = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 130);
+      sunG.addColorStop(0, 'rgba(255, 224, 118, 0.72)');
+      sunG.addColorStop(0.45, 'rgba(255, 224, 118, 0.25)');
+      sunG.addColorStop(1, 'rgba(255, 224, 118, 0)');
+      ctx.fillStyle = sunG;
+      ctx.fillRect(sunX - 130, 0, 260, Math.min(skyH, 200));
+
+      // Pixel clouds
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      this.clouds.forEach(c => {
+        const cx = ((c.x + this.t * c.spd) % 1.2 - 0.1) * w;
+        const cy = c.y * Math.max(220, wl);
+        if (cy < wl - 26) {
+          const cw = c.w;
+          ctx.fillRect(Math.round(cx), Math.round(cy), Math.round(cw), 10);
+          ctx.fillRect(Math.round(cx + cw * 0.15), Math.round(cy - 8), Math.round(cw * 0.65), 10);
+          ctx.fillRect(Math.round(cx + cw * 0.3), Math.round(cy - 15), Math.round(cw * 0.35), 8);
+        }
+      });
+
+      // Pixel fishing boat bobbing on waterline
+      const boatX = Math.max(70, w * 0.28);
+      const waveOff = Math.sin(this.t * 2.1) * 3;
+      const boatY = wl + waveOff - 2;
+      ctx.save();
+      ctx.translate(Math.round(boatX), Math.round(boatY));
+      ctx.rotate(Math.sin(this.t * 1.7) * 0.025);
+      ctx.fillStyle = '#0d1a2c';
+      ctx.fillRect(-38, -10, 76, 12);
+      ctx.fillRect(-32, 0, 64, 5);
+      ctx.fillRect(34, -14, 10, 6);
+      ctx.fillRect(-40, -14, 8, 5);
+      ctx.fillRect(-10, -24, 26, 14);
+      ctx.fillStyle = '#4de3ff';
+      ctx.globalAlpha = 0.55;
+      ctx.fillRect(-4, -20, 6, 6);
+      ctx.fillRect(6, -20, 6, 6);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#0d1a2c';
+      ctx.fillRect(0, -52, 4, 28);
+      const fw = Math.sin(this.t * 5) * 2;
+      ctx.fillStyle = '#ff5d8f';
+      ctx.fillRect(-20, -49, 20, 10);
+      ctx.fillRect(-24, -46 + fw * 0.4, 8, 6);
+      ctx.restore();
+
+      // Animated dark horizon wave band
+      ctx.fillStyle = `rgb(${topR},${topG},${topB})`;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 18) {
+        const wy = wl + Math.sin(x * 0.012 + this.t * 1.8) * 4 + Math.cos(x * 0.024 - this.t * 1.1) * 2;
+        ctx.lineTo(x, wy);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      if (!document.body.classList.contains('playing')) {
+        const mg = ctx.createLinearGradient(0, wl - 48, 0, wl + 36);
+        mg.addColorStop(0, 'rgba(20, 34, 54, 0)');
+        mg.addColorStop(0.55, 'rgba(6, 12, 24, 0.72)');
+        mg.addColorStop(1, 'rgba(5, 10, 20, 0.94)');
+        ctx.fillStyle = mg;
+        ctx.fillRect(0, wl - 48, w, 90);
+      }
+    }
+
+    // 3. Sunlight God Rays
+    if (d < 700 && wl < h) {
+      const rayAlpha = Math.max(0, 0.08 * (1 - d / 700));
+      ctx.save();
+      ctx.fillStyle = `rgba(120, 210, 255, ${rayAlpha})`;
+      for (let i = 0; i < 5; i++) {
+        const rx = w * (0.14 + i * 0.18) + Math.sin(this.t * 0.4 + i) * 18;
+        const rw = 36 + (i % 2) * 24;
+        ctx.beginPath();
+        ctx.moveTo(rx, Math.max(0, wl));
+        ctx.lineTo(rx + rw, Math.max(0, wl));
+        ctx.lineTo(rx + rw - 70, h);
+        ctx.lineTo(rx - 95, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 4. Silhouetted Pixel Fish
+    const ppm = this.pxPerMeter();
+    ctx.fillStyle = 'rgba(4, 10, 22, 0.65)';
+    this.fish.forEach(f => {
+      f.x += f.speed;
+      if (f.x > w + 60) f.x = -50;
+      if (f.x < -60) f.x = w + 50;
+      const fy = wl + f.depth * ppm;
+      if (fy > wl + 16 && fy < h + 20) {
+        const s = f.size;
+        const dir = f.speed >= 0 ? 1 : -1;
+        ctx.fillRect(Math.round(f.x - s), Math.round(fy - s * 0.35), Math.round(s * 1.8), Math.round(s * 0.7));
+        ctx.fillRect(Math.round(f.x - dir * s * 1.3), Math.round(fy - s * 0.55), Math.round(s * 0.55), Math.round(s * 1.1));
+      }
+    });
+
+    // 5. Dotted Cyan Siphonophore Sine Chain
+    if (d > 250 && d < 3200) {
+      const sy = wl + 780 * ppm;
+      const sy2 = wl + 1550 * ppm;
+      [sy, sy2].forEach((baseY, idx) => {
+        if (baseY > -60 && baseY < h + 60) {
+          ctx.fillStyle = idx === 0 ? 'rgba(77, 227, 255, 0.35)' : 'rgba(157, 123, 255, 0.35)';
+          for (let x = 20; x < w - 70; x += 22) {
+            const yy = baseY + Math.sin(x * 0.015 + this.t * 1.4 + idx * 2) * 18;
+            ctx.fillRect(Math.round(x), Math.round(yy), 3, 3);
+          }
+        }
+      });
+    }
+
+    // 6. Abyssal Rock Canyon Walls + Bioluminescent Specks
+    if (d > 1100) {
+      const canyonMix = Math.min(1, (d - 1100) / 1400);
+      const wallMax = Math.min(220, w * 0.24) * canyonMix;
+      const segH = 44;
+      const startSeg = Math.floor((d * ppm - h) / segH) - 2;
+      const endSeg = startSeg + Math.ceil(h / segH) + 6;
+      for (let i = startSeg; i <= endSeg; i++) {
+        const y = i * segH - d * ppm + h * 0.5;
+        const hashL = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+        const hashR = Math.abs(Math.sin(i * 78.233) * 23421.631) % 1;
+        const lw = wallMax * (0.45 + hashL * 0.55);
+        const rw = wallMax * (0.45 + hashR * 0.55);
+
+        ctx.fillStyle = '#071121';
+        ctx.fillRect(0, y, lw, segH + 2);
+        ctx.fillRect(w - rw, y, rw, segH + 2);
+
+        ctx.fillStyle = '#0f203b';
+        ctx.fillRect(Math.max(0, lw - 8), y + 4, 8, segH - 8);
+        ctx.fillRect(w - rw, y + 4, 8, segH - 8);
+
+        if (hashL > 0.45) {
+          const glowOn = 0.4 + 0.6 * Math.abs(Math.sin(this.t * 1.8 + i));
+          ctx.fillStyle = i % 2 === 0 ? `rgba(255, 93, 143, ${glowOn * 0.75})` : `rgba(77, 227, 255, ${glowOn * 0.75})`;
+          ctx.fillRect(Math.round(lw * 0.62), Math.round(y + 14), 5, 4);
+          ctx.fillRect(Math.round(lw * 0.72), Math.round(y + 22), 3, 3);
+        }
+        if (hashR > 0.45) {
+          const glowOn = 0.4 + 0.6 * Math.abs(Math.cos(this.t * 1.5 + i));
+          ctx.fillStyle = i % 3 === 0 ? `rgba(77, 227, 255, ${glowOn * 0.75})` : `rgba(255, 93, 143, ${glowOn * 0.75})`;
+          ctx.fillRect(Math.round(w - rw * 0.65), Math.round(y + 18), 5, 4);
+        }
+      }
+    }
+
+    // 7. Marine Snow / Bioluminescent Particles
+    this.snow.forEach(p => {
+      const px = p.x * w;
+      const py = ((p.y * h - d * ppm * 0.35 - this.t * p.vy * 40) % h + h) % h;
+      if (py > wl + 8) {
+        ctx.fillStyle = p.bio;
+        ctx.globalAlpha = d > 300 ? 0.35 : 0.18;
+        ctx.fillRect(Math.round(px), Math.round(py), p.r, p.r);
+      }
+    });
+    ctx.globalAlpha = 1;
+
+    // 7b. Active Flashing Tier Threshold Lines during descent!
+    if (this.tierLines.length) {
+      const krillScreenY = h * 0.54;
+      ctx.font = '700 12px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      this.tierLines.forEach(tl => {
+        const ly = krillScreenY + (tl.depth - d) * ppm;
+        if (!tl.crossed && d >= tl.depth - 8) {
+          tl.crossed = true;
+          tl.flash = 1;
+          SFX.tone(360 + (tl.depth % 500) * 0.7, 0.09, 'triangle', 0.045);
+        }
+        if (tl.flash > 0) tl.flash = Math.max(0, tl.flash - 0.032);
+        if (ly > 40 && ly < h - 30) {
+          ctx.save();
+          ctx.strokeStyle = tl.crossed ? tl.color : 'rgba(125, 147, 184, 0.32)';
+          ctx.globalAlpha = tl.crossed ? (0.45 + tl.flash * 0.55) : 0.42;
+          ctx.lineWidth = tl.crossed ? (1.5 + tl.flash * 2) : 1;
+          ctx.setLineDash([7, 7]);
+          ctx.beginPath();
+          ctx.moveTo(w * 0.12, ly);
+          ctx.lineTo(w * 0.88, ly);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = tl.crossed ? tl.color : 'rgba(143, 163, 196, 0.6)';
+          ctx.fillText(tl.label, w * 0.5, ly - 6);
+          ctx.restore();
+        }
+      });
+    }
+
+    // 7c. Diving Bubble Trail
+    for (let i = this.bubbles.length - 1; i >= 0; i--) {
+      const b = this.bubbles[i];
+      b.x += b.vx + Math.sin(this.t * 8 + i) * 0.3;
+      b.y += b.vy;
+      b.life -= 0.022;
+      if (b.life <= 0) {
+        this.bubbles.splice(i, 1);
+      } else {
+        ctx.strokeStyle = `rgba(180, 238, 255, ${b.life * 0.75})`;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(Math.round(b.x), Math.round(b.y), b.r, b.r);
+      }
+    }
+
+    // 8. Ambient Ocean Depth Milestones
+    ctx.font = '700 12px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    this.milestones.forEach(m => {
+      const my = wl + m.d * ppm;
+      if (my > 55 && my < h - 55) {
+        ctx.fillStyle = 'rgba(125, 147, 184, 0.32)';
+        ctx.fillText('· ' + m.text + ' ·', w * 0.5, my);
+        ctx.strokeStyle = 'rgba(125, 147, 184, 0.14)';
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(w * 0.15, my + 8);
+        ctx.lineTo(w * 0.85, my + 8);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    });
+
+    // 9. Right-Edge Continuous Depth Ruler + Pink "YOU ◄" indicator
+    const rx = w - 28;
+    const showYou = document.body.classList.contains('playing') && d > 5;
+    const youClampedY = showYou ? Math.max(70, Math.min(h - 70, wl + d * ppm)) : -9999;
+
+    ctx.strokeStyle = 'rgba(125, 147, 184, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(rx, Math.max(0, wl));
+    ctx.lineTo(rx, h);
+    ctx.stroke();
+
+    const startM = Math.max(0, Math.floor((0 - wl) / ppm / 20) * 20);
+    const endM = Math.ceil((h - wl) / ppm / 20) * 20;
+    ctx.font = '700 11px "Courier New", monospace';
+    ctx.textAlign = 'right';
+    for (let m = startM; m <= endM; m += 20) {
+      const ty = wl + m * ppm;
+      if (ty < Math.max(4, wl - 1) || ty > h) continue;
+      const major = m % 100 === 0;
+      const tickLen = major ? 11 : 5;
+      ctx.strokeStyle = major ? 'rgba(125, 147, 184, 0.58)' : 'rgba(125, 147, 184, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(rx - tickLen, ty);
+      ctx.lineTo(rx, ty);
+      ctx.stroke();
+      if (major && Math.abs(ty - youClampedY) > 16) {
+        ctx.fillStyle = 'rgba(125, 147, 184, 0.65)';
+        ctx.fillText(m === 0 ? '0m' : `-${m.toLocaleString()}m`, rx - 15, ty + 4);
+      }
+    }
+
+    if (showYou) {
+      ctx.fillStyle = '#ff5d8f';
+      ctx.fillRect(rx - 14, youClampedY - 1, 14, 2);
+      ctx.beginPath();
+      ctx.moveTo(rx + 2, youClampedY);
+      ctx.lineTo(rx + 10, youClampedY - 5);
+      ctx.lineTo(rx + 10, youClampedY + 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = '700 11px "Courier New", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('YOU', rx - 18, youClampedY + 4);
+    }
+
+    // 10. Expanding Shockwave Rings & Pixel Particle Bursts
+    for (let i = this.rings.length - 1; i >= 0; i--) {
+      const rg = this.rings[i];
+      rg.r += (rg.maxR - rg.r) * 0.11 + 2.5;
+      rg.life -= 0.032;
+      if (rg.life <= 0) {
+        this.rings.splice(i, 1);
+      } else {
+        ctx.save();
+        ctx.strokeStyle = rg.color;
+        ctx.globalAlpha = rg.life * 0.72;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    for (let i = this.bursts.length - 1; i >= 0; i--) {
+      const b = this.bursts[i];
+      b.x += b.vx;
+      b.y += b.vy;
+      b.vx *= 0.96;
+      b.vy *= 0.96;
+      b.life -= 0.022;
+      if (b.life <= 0) {
+        this.bursts.splice(i, 1);
+      } else {
+        ctx.fillStyle = b.color;
+        ctx.globalAlpha = b.life;
+        ctx.fillRect(Math.round(b.x), Math.round(b.y), b.size, b.size);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+};
+
+// ===================== GSAP 3 ANIMATION ENGINE =====================
+const Anim = {
+  activeTl: null,
+  logoFloat: null,
+
+  killActive() {
+    if (this.activeTl) { this.activeTl.kill(); this.activeTl = null; }
+  },
+
+  enterStart() {
+    if (typeof gsap === 'undefined') return;
+    this.killActive();
+    gsap.killTweensOf(['#hero-logo-mount', '#hero-sub-text', '#hero-tagline', '.ds-intro > *', '#krill-actor']);
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.fromTo('#hero-logo-mount', { y: -26, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.5)' })
+      .fromTo('#hero-sub-text', { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, '-=0.3')
+      .fromTo('#hero-tagline', { y: -8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32 }, '-=0.22')
+      .fromTo('.ds-intro > *', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, stagger: 0.065 }, '-=0.24');
+    this.activeTl = tl;
+
+    if (this.logoFloat) this.logoFloat.kill();
+    this.logoFloat = gsap.to('#hero-logo-mount', { y: -5, duration: 2.4, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 0.6 });
+  },
+
+  enterPlayHUD() {
+    if (typeof gsap === 'undefined') return;
+    gsap.fromTo('.ds-hud .hud-card', { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.08, ease: 'back.out(1.4)' });
+    gsap.fromTo('.hud-center', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, ease: 'power2.out' });
+  },
+
+  enterPrompt() {
+    if (typeof gsap === 'undefined') return;
+    this.killActive();
+    const card = document.getElementById('prompt-card');
+    const dock = document.getElementById('dock-wrap');
+    gsap.killTweensOf([card, dock]);
+    const tl = gsap.timeline();
+    tl.fromTo(card, { y: -28, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 0.42, ease: 'back.out(1.35)' })
+      .fromTo(dock, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.36, ease: 'power3.out' }, '-=0.28');
+    this.activeTl = tl;
+  },
+
+  shakeReject() {
+    if (typeof gsap === 'undefined') return;
+    const dock = document.getElementById('input-dock');
+    const rej = document.getElementById('reject-pill');
+    gsap.killTweensOf([dock, rej]);
+    gsap.fromTo(dock, { x: -10 }, { x: 0, duration: 0.42, ease: 'elastic.out(1.3, 0.25)' });
+    gsap.fromTo(rej, { y: 8, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.22, ease: 'back.out(1.8)' });
+  },
+
+  popCorrection() {
+    if (typeof gsap === 'undefined') return;
+    const pill = document.getElementById('correction-pill');
+    gsap.killTweensOf(pill);
+    gsap.fromTo(pill, { y: 12, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(1.9)' });
+  },
+
+  playDescent(oldDepth, newDepth, oldScore, newScore, tierKey, onLandedCallback) {
+    if (typeof gsap === 'undefined') {
+      Ocean.depth = newDepth;
+      onLandedCallback();
+      return;
+    }
+    this.killActive();
+    const t = TIERS[tierKey] || TIERS.miss;
+    const sinkMeters = newDepth - oldDepth;
+    const diveDur = sinkMeters <= 0 ? 0.22 : (0.55 + Math.min(1.05, sinkMeters / 950));
+    const card = document.getElementById('prompt-card');
+    const dock = document.getElementById('dock-wrap');
+    const krill = document.getElementById('krill-actor');
+    const depthEl = document.getElementById('hud-depth');
+    const scoreEl = document.getElementById('hud-score');
+    const counters = { d: oldDepth, s: oldScore };
+
+    if (sinkMeters > 0) {
+      Ocean.setTierLines(oldDepth);
+      Ocean.isDiving = true;
+    }
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        Ocean.isDiving = false;
+        setTimeout(() => Ocean.clearTierLines(), 450);
+      }
+    });
+
+    // 1. Retract prompt card & dock
+    tl.to(card, { y: -22, opacity: 0, scale: 0.96, duration: 0.22, ease: 'power2.in' }, 0)
+      .to(dock, { y: 24, opacity: 0, duration: 0.22, ease: 'power2.in' }, 0)
+      .add(() => {
+        card.classList.add('hidden');
+        dock.classList.add('hidden');
+        gsap.set([card, dock], { clearProps: 'transform,opacity' });
+      });
+
+    // 2. Plunge Ocean camera + Krill nose-down + rolling HUD counters
+    if (sinkMeters > 0) {
+      tl.to(krill, { rotation: 68, scale: 1.08, duration: 0.22, ease: 'power2.out' }, 0.14)
+        .to(Ocean, { depth: newDepth, duration: diveDur, ease: 'power2.inOut' }, 0.16)
+        .to(counters, {
+          d: newDepth,
+          s: newScore,
+          duration: diveDur,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            depthEl.textContent = `${Math.round(counters.d).toLocaleString()}m`;
+            scoreEl.textContent = String(Math.round(counters.s));
+          }
+        }, 0.16)
+        .to(krill, { rotation: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' }, `>-0.08`);
+    }
+
+    // 3. Landing impact & choreographed tier reveal
+    tl.add(() => {
+      Ocean.isDiving = false;
+      onLandedCallback();
+      if (t.pts >= 30) {
+        Ocean.spawnBurst(t.color, t.pts >= 85 ? 48 : 28, t.pts >= 60);
+      }
+      if (t.pts >= 85) {
+        gsap.fromTo('#screen-play', { x: -5 }, { x: 0, duration: 0.36, ease: 'elastic.out(1.4, 0.25)' });
+      }
+      // Pop the newly filled progress pip
+      const pips = document.querySelectorAll('#hud-dots .ds-dot');
+      const idx = Game.results.length - 1;
+      if (pips[idx]) {
+        gsap.fromTo(pips[idx], { scale: 1.9 }, { scale: 1, duration: 0.42, ease: 'back.out(2.2)' });
+      }
+      // Pop HUD depth/score glow
+      gsap.fromTo([depthEl, scoreEl], { scale: 1.2 }, { scale: 1, duration: 0.34, ease: 'back.out(1.8)' });
+
+      // Choreographed Landed Panel entrance
+      const icon = document.getElementById('landed-icon');
+      const tierEl = document.getElementById('landed-tier');
+      const ansEl = document.getElementById('landed-answer');
+      const ptsEl = document.getElementById('landed-pts');
+      const flvEl = document.getElementById('landed-flavor');
+      const factEl = document.getElementById('landed-fact');
+      const btnEl = document.getElementById('btn-next-round');
+      const items = [tierEl, ansEl, ptsEl, flvEl, ...(factEl.style.display !== 'none' ? [factEl] : []), btnEl];
+
+      gsap.fromTo(icon, { scale: 0.2, y: -24, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.48, ease: 'back.out(2.1)' });
+      gsap.fromTo(items, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.34, stagger: 0.055, ease: 'power3.out', delay: 0.08 });
+    });
+
+    this.activeTl = tl;
+  },
+
+  surfaceToDone() {
+    if (typeof gsap === 'undefined') { Ocean.depth = 0; return; }
+    this.killActive();
+    Ocean.clearTierLines();
+    Ocean.isDiving = false;
+    gsap.to(Ocean, { depth: 0, duration: 0.95, ease: 'power3.inOut' });
+
+    // Stagger end-of-dive sections
+    const tl = gsap.timeline({ delay: 0.08 });
+    tl.fromTo('.done-col > *', { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.06, ease: 'power3.out' });
+
+    // Animate Bell Curve stroke draw + YOU pin drop
+    const bellLine = document.getElementById('bell-line-path');
+    const bellPin = document.getElementById('bell-you-group');
+    if (bellLine && bellLine.getTotalLength) {
+      const len = bellLine.getTotalLength();
+      gsap.set(bellLine, { strokeDasharray: len, strokeDashoffset: len });
+      tl.to(bellLine, { strokeDashoffset: 0, duration: 0.78, ease: 'power2.out' }, 0.16);
+    }
+    if (bellPin) {
+      tl.fromTo(bellPin, { y: -32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'bounce.out' }, 0.48);
+    }
+
+    // Animate Dive Log tether lines dropping down from 0m!
+    const tethers = document.querySelectorAll('#divelog-svg .tether-line');
+    const nodes = document.querySelectorAll('#divelog-svg .tether-node');
+    if (tethers.length) {
+      tl.fromTo(tethers, { attr: { y2: 18 } }, {
+        attr: { y2: (i, el) => el.dataset.y2 },
+        duration: 0.55,
+        stagger: 0.06,
+        ease: 'power2.out'
+      }, 0.28);
+      tl.fromTo(nodes, { scale: 0, transformOrigin: 'center center' }, {
+        scale: 1,
+        duration: 0.36,
+        stagger: 0.06,
+        ease: 'back.out(2.2)'
+      }, 0.56);
+    }
+
+    this.activeTl = tl;
+  },
+
+  openDrawer() {
+    if (typeof gsap === 'undefined') return;
+    const panel = document.querySelector('#drawer .drawer-panel');
+    const links = document.querySelectorAll('#drawer .drawer-link');
+    gsap.killTweensOf([panel, links]);
+    gsap.fromTo('#drawer', { opacity: 0 }, { opacity: 1, duration: 0.2 });
+    gsap.fromTo(panel, { x: -310 }, { x: 0, duration: 0.32, ease: 'power3.out' });
+    gsap.fromTo(links, { x: -18, opacity: 0 }, { x: 0, opacity: 1, duration: 0.28, stagger: 0.035, ease: 'power2.out', delay: 0.06 });
+  },
+
+  openModal(id) {
+    if (typeof gsap === 'undefined') return;
+    const bg = document.getElementById(id);
+    const box = bg.querySelector('.modal-box');
+    const cards = bg.querySelectorAll('.pack-card, .skin-card, .setting-row');
+    gsap.killTweensOf([bg, box, cards]);
+    gsap.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: 0.18 });
+    gsap.fromTo(box, { y: 20, scale: 0.94, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(1.45)' });
+    if (cards.length) {
+      gsap.fromTo(cards, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, stagger: 0.03, ease: 'power2.out', delay: 0.06 });
+    }
+  },
+
+  celebrateSkin(cardEl) {
+    if (typeof gsap === 'undefined' || !cardEl) return;
+    gsap.fromTo(cardEl, { scale: 0.88 }, { scale: 1, duration: 0.45, ease: 'elastic.out(1.3, 0.35)' });
+    Ocean.spawnBurst('#ffd166', 32, true);
+  }
+};
+
+// ===================== NORMALIZATION & FUZZY MATCHER =====================
+function normalizeStr(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/ı/g, 'i').replace(/İ/g, 'i')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/['’`".,!?():;&/\\-]/g, ' ')
+    .replace(/\b(the|a|an)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function damerauLevenshtein(a, b) {
+  const m = a.length, n = b.length;
+  if (Math.abs(m - n) > 3) return 99;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return dp[m][n];
+}
+
+// Compile lookup index for a prompt on demand
+function buildPromptIndex(promptObj) {
+  if (promptObj._index) return promptObj._index;
+  const entries = [];
+  const exactMap = new Map();
+
+  function addList(tierKey, arr) {
+    arr.forEach(display => {
+      if (!display) return;
+      const norm = normalizeStr(display);
+      if (!norm) return;
+      if (!exactMap.has(norm)) {
+        const rec = { display, norm, tier: tierKey };
+        exactMap.set(norm, rec);
+        entries.push(rec);
+        // Simple singular/plural forms
+        if (norm.length > 3) {
+          if (norm.endsWith('ies')) {
+            const sing = norm.slice(0, -3) + 'y';
+            if (!exactMap.has(sing)) exactMap.set(sing, rec);
+          } else if (norm.endsWith('s') && !norm.endsWith('ss') && !norm.endsWith('us')) {
+            const sing = norm.slice(0, -1);
+            if (!exactMap.has(sing)) exactMap.set(sing, rec);
+          } else {
+            const plur = norm + 's';
+            if (!exactMap.has(plur)) exactMap.set(plur, rec);
+          }
+        }
+      }
+    });
+  }
+
+  // Priority: krillion > deepCut > rare > schooler > tooClever > plankton
+  addList('krillion', [promptObj.k[0]]);
+  addList('deepCut', promptObj.d ? promptObj.d.split('|') : []);
+  addList('rare', promptObj.r ? promptObj.r.split('|') : []);
+  addList('schooler', promptObj.s ? promptObj.s.split('|') : []);
+  addList('tooClever', promptObj.tc ? promptObj.tc.split('|') : []);
+  addList('plankton', promptObj.p ? promptObj.p.split('|') : []);
+
+  // Register aliases
+  if (promptObj.a) {
+    Object.entries(promptObj.a).forEach(([alias, target]) => {
+      const targetRec = exactMap.get(normalizeStr(target));
+      const aNorm = normalizeStr(alias);
+      if (targetRec && aNorm && !exactMap.has(aNorm)) {
+        exactMap.set(aNorm, targetRec);
+      }
+    });
+  }
+
+  promptObj._index = { exactMap, entries };
+  return promptObj._index;
+}
+
+function evaluateAnswer(promptObj, rawInput, allowAutocorrect = true) {
+  const idx = buildPromptIndex(promptObj);
+  const norm = normalizeStr(rawInput);
+  if (!norm) return { status: 'empty' };
+
+  // 1. Exact or alias or plural match
+  if (idx.exactMap.has(norm)) {
+    return { status: 'exact', match: idx.exactMap.get(norm) };
+  }
+
+  if (!allowAutocorrect || norm.length < 3) return { status: 'miss' };
+
+  // 2. Fuzzy typo match (strict enough to prevent exploits, generous for genuine typos)
+  let best = null;
+  let bestDist = 99;
+  const maxAllowed = norm.length <= 4 ? 1 : (norm.length <= 8 ? 2 : 2);
+
+  for (const rec of idx.entries) {
+    // Require same first letter if short word to avoid wild leaps
+    if (norm.length <= 5 && rec.norm[0] !== norm[0]) continue;
+    const dist = damerauLevenshtein(norm, rec.norm);
+    if (dist <= maxAllowed && dist < bestDist) {
+      bestDist = dist;
+      best = rec;
+      if (dist === 1) break;
+    }
+  }
+
+  // Also check alias keys for fuzzy typos
+  if (!best && promptObj.a) {
+    for (const [alias, target] of Object.entries(promptObj.a)) {
+      const aNorm = normalizeStr(alias);
+      if (aNorm.length < 4) continue;
+      const dist = damerauLevenshtein(norm, aNorm);
+      if (dist <= 1) {
+        const rec = idx.exactMap.get(normalizeStr(target));
+        if (rec) { best = rec; break; }
+      }
+    }
+  }
+
+  if (best) {
+    return { status: 'suggest', match: best };
+  }
+  return { status: 'miss' };
+}
+
+// ===================== PACKS & ARCHIVE DEFINITIONS =====================
+const PACK_DEFS = [
+  { id: 'all',       name: 'ALL ENGLISH',      desc: 'Full unlimited mix across every topic.' },
+  { id: 'geography', name: 'GEOGRAPHY',        desc: 'Countries, capitals, flags, mountains & waters.' },
+  { id: 'food',      name: 'FOOD & DRINK',     desc: 'Cheeses, pastas, spices, coffees & drinks.' },
+  { id: 'animals',   name: 'ANIMALS & NATURE', desc: 'Deep-sea creatures, reptiles, birds & dinos.' },
+  { id: 'culture',   name: 'POP CULTURE',      desc: 'Movies, Nintendo, TV, cartoons & music.' },
+  { id: 'science',   name: 'SCIENCE & TECH',   desc: 'Elements, space, coding, medicine & anatomy.' },
+  { id: 'everyday',  name: 'EVERYDAY & WORDS', desc: 'Household items, tools, brands & colors.' },
+  { id: 'sports',    name: 'SPORTS & GAMES',   desc: 'Olympics, card games, board games & leagues.' },
+  { id: 'history',   name: 'HISTORY & MYTH',   desc: 'Empires, ancient figures, art & mythology.' },
+  { id: 'turkish',   name: 'TÜRKÇE PAKET',     desc: 'İller, yemekler, diziler, yazarlar & müzik!' }
+];
+
+const ARCHIVE_DIVES = [
+  { id: 'Dive #149 · Dec 11', title: 'DIVE #149', date: 'DEC 11, 2026', desc: 'Before 1 AD, J/Q/X/Z countries, 8+ limbs, paint & more.' },
+  { id: 'Dive #148 · Dec 10', title: 'DIVE #148', date: 'DEC 10, 2026', desc: 'Fizzy drinks, cities ending in O, East Asian food & science.' },
+  { id: 'Dive #146 · Dec 8',  title: 'DIVE #146', date: 'DEC 8, 2026',  desc: 'Peppers, champions, kids TV, card games & code languages.' },
+  { id: 'Dive #137 · Nov 29', title: 'DIVE #137', date: 'NOV 29, 2026', desc: 'Reptiles, movie trilogies, retail brands & banknotes.' }
+];
+
+// ===================== PERSISTENT STORAGE =====================
+const STORAGE_KEY = 'krillion_unlimited_v1';
+const Store = {
+  data: {
+    tokens: 0,
+    skin: 'classic',
+    unlockedSkins: ['classic'],
+    divesPlayed: 0,
+    totalScore: 0,
+    bestClassic: 0,
+    bestEndless: 0,
+    streak: 0,
+    seenIds: [],
+    settings: { timer: 25, crt: 1, autocorrect: 1, sound: 1 }
+  },
+  load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        this.data = { ...this.data, ...parsed, settings: { ...this.data.settings, ...(parsed.settings || {}) } };
+      }
+    } catch (_) {}
+    SFX.enabled = !!this.data.settings.sound;
+    document.body.classList.toggle('no-crt', !this.data.settings.crt);
+  },
+  save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data)); } catch (_) {}
+  }
+};
+
+// ===================== GAME STATE =====================
+const Game = {
+  mode: 'classic', // 'classic' | 'endless' | 'blitz' | 'zen' | 'archive'
+  pack: 'all',
+  archiveKey: null,
+  diveNumber: 1,
+  deck: [],
+  roundIdx: 0,
+  score: 0,
+  depth: 0,
+  airTanks: 3,
+  results: [],
+  timerLimit: 25,
+  timeLeft: 25,
+  timerInterval: null,
+  phase: 'start', // 'start' | 'prompt' | 'landed' | 'done'
+  pendingSuggestion: null,
+
+  getPool(packId) {
+    if (packId === 'all') return PROMPTS.filter(p => p.pack !== 'turkish');
+    return PROMPTS.filter(p => p.pack === packId);
+  },
+
+  shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  },
+
+  dealDeck(count) {
+    if (this.mode === 'archive' && this.archiveKey) {
+      return PROMPTS.filter(p => p.archive === this.archiveKey);
+    }
+    const pool = this.getPool(this.pack);
+    const seen = new Set(Store.data.seenIds);
+    let unseen = this.shuffle(pool.filter(p => !seen.has(p.id)));
+    if (unseen.length < count) {
+      // Top up with least-recently-used from the same pool
+      const rest = this.shuffle(pool.filter(p => seen.has(p.id)));
+      unseen = unseen.concat(rest);
+    }
+    return unseen.slice(0, Math.min(count, pool.length));
+  },
+
+  startDive(overrideMode = null) {
+    SFX.click();
+    if (overrideMode) this.mode = overrideMode;
+
+    if (this.mode === 'blitz') this.timerLimit = 15;
+    else if (this.mode === 'zen') this.timerLimit = 0;
+    else if (this.mode === 'endless') this.timerLimit = Store.data.settings.timer || 25;
+    else this.timerLimit = Store.data.settings.timer;
+
+    this.diveNumber = Store.data.divesPlayed + 1;
+    this.roundIdx = 0;
+    this.score = 0;
+    this.depth = 0;
+    this.airTanks = 3;
+    this.results = [];
+    this.pendingSuggestion = null;
+
+    if (this.mode === 'endless') {
+      const pool = this.getPool(this.pack);
+      this.deck = this.shuffle(pool);
+    } else if (this.mode === 'archive') {
+      this.deck = this.dealDeck(7);
+    } else {
+      this.deck = this.dealDeck(7);
+    }
+
+    Ocean.depth = 0;
+    Ocean.targetDepth = 0;
+    Ocean.clearTierLines();
+    document.body.classList.add('playing');
+    this.showScreen('screen-play');
+    this.updateKrillPose('play');
+    Anim.enterPlayHUD();
+    this.startRound();
+  },
+
+  startRound() {
+    this.phase = 'prompt';
+    this.pendingSuggestion = null;
+    clearInterval(this.timerInterval);
+
+    // If endless deck ran out, reshuffle seamlessly
+    if (this.roundIdx >= this.deck.length) {
+      if (this.mode === 'endless') {
+        this.deck = this.deck.concat(this.shuffle(this.getPool(this.pack)));
+      } else {
+        this.finishDive();
+        return;
+      }
+    }
+
+    const p = this.deck[this.roundIdx];
+    buildPromptIndex(p);
+
+    // Track seen prompts
+    if (!Store.data.seenIds.includes(p.id)) {
+      Store.data.seenIds.push(p.id);
+      if (Store.data.seenIds.length >= PROMPTS.length) Store.data.seenIds = [p.id];
+      Store.save();
+    }
+
+    // Update HUD
+    this.renderHUD();
+    const total = this.mode === 'endless' ? '∞' : this.deck.length;
+    document.getElementById('card-eyebrow').textContent = `PROMPT ${this.roundIdx + 1} OF ${total}`;
+    const packMeta = PACK_DEFS.find(x => x.id === p.pack);
+    document.getElementById('card-pack').textContent = p.archive ? p.archive.toUpperCase() : (packMeta ? packMeta.name : p.pack.toUpperCase());
+    document.getElementById('card-question').textContent = p.q;
+    const hintEl = document.getElementById('card-hint');
+    if (p.hint) {
+      hintEl.textContent = `(${p.hint})`;
+      hintEl.style.display = 'block';
+    } else {
+      hintEl.style.display = 'none';
+    }
+
+    // Show card & input dock, hide reveal
+    document.getElementById('prompt-card').classList.remove('hidden');
+    document.getElementById('landed-panel').classList.remove('active');
+    document.getElementById('dock-wrap').classList.remove('hidden');
+    document.getElementById('correction-pill').classList.remove('active');
+    document.getElementById('reject-pill').classList.remove('active');
+    document.getElementById('input-dock').classList.remove('hot');
+    document.getElementById('edge-hot').classList.remove('active');
+    document.getElementById('krill-actor').classList.remove('hot', 'diving');
+    Anim.enterPrompt();
+
+    const inp = document.getElementById('answer-input');
+    inp.value = '';
+    inp.disabled = false;
+    inp.focus();
+    this.syncDiveButton();
+
+    // Start countdown timer
+    this.timeLeft = this.timerLimit;
+    this.renderTimer();
+    if (this.timerLimit > 0) {
+      let lastWhole = this.timerLimit;
+      const startTs = performance.now();
+      this.timerInterval = setInterval(() => {
+        const elapsed = (performance.now() - startTs) / 1000;
+        this.timeLeft = Math.max(0, this.timerLimit - elapsed);
+        const whole = Math.ceil(this.timeLeft);
+        if (whole !== lastWhole && whole > 0) {
+          lastWhole = whole;
+          if (whole <= 8) SFX.tick(true);
+        }
+        this.renderTimer();
+        if (this.timeLeft <= 0) {
+          clearInterval(this.timerInterval);
+          this.landResult(null, 'miss', '');
+        }
+      }, 60);
+    }
+  },
+
+  renderTimer() {
+    const arc = document.getElementById('timer-arc');
+    const num = document.getElementById('timer-num');
+    const fuse = document.getElementById('fuse-bar');
+    const dock = document.getElementById('input-dock');
+    const edge = document.getElementById('edge-hot');
+    const krill = document.getElementById('krill-actor');
+    const circ = 144.51;
+
+    if (this.timerLimit <= 0) {
+      num.textContent = '∞';
+      arc.style.strokeDashoffset = '0';
+      arc.style.stroke = '#4de3ff';
+      fuse.style.width = '100%';
+      dock.classList.remove('hot');
+      edge.classList.remove('active');
+      return;
+    }
+
+    const frac = Math.max(0, Math.min(1, this.timeLeft / this.timerLimit));
+    const whole = Math.ceil(this.timeLeft);
+    num.textContent = String(whole);
+    arc.style.strokeDashoffset = String(circ * (1 - frac));
+    fuse.style.width = (frac * 100).toFixed(1) + '%';
+
+    const isHot = this.timeLeft <= 8 && this.timeLeft > 0;
+    arc.style.stroke = isHot ? '#ff5d8f' : '#4de3ff';
+    dock.classList.toggle('hot', isHot);
+    edge.classList.toggle('active', isHot);
+    krill.classList.toggle('hot', isHot);
+  },
+
+  renderHUD() {
+    document.getElementById('hud-depth').textContent = `${this.depth.toLocaleString()}m`;
+    document.getElementById('hud-score').textContent = String(this.score);
+
+    const dots = document.getElementById('hud-dots');
+    const meta = document.getElementById('hud-prompt-meta');
+
+    if (this.mode === 'endless') {
+      let html = '<div class="air-tanks">';
+      for (let i = 0; i < 3; i++) {
+        html += `<div class="air-tank ${i >= this.airTanks ? 'empty' : ''}"></div>`;
+      }
+      html += '</div>';
+      dots.innerHTML = html;
+      meta.textContent = this.phase === 'done' ? 'OUT OF AIR' : `ENDLESS · PROMPT #${this.roundIdx + 1}`;
+    } else {
+      let html = '';
+      for (let i = 0; i < this.deck.length; i++) {
+        let cls = 'ds-dot';
+        if (i < this.results.length) {
+          cls += this.results[i].tier === 'miss' ? ' miss' : ' done';
+        } else if (i === this.roundIdx && this.phase !== 'done') {
+          cls += ' cur';
+        }
+        html += `<div class="${cls}"></div>`;
+      }
+      dots.innerHTML = html;
+      meta.textContent = (this.results.length >= this.deck.length) ? 'DIVE COMPLETE' : `PROMPT ${this.roundIdx + 1} OF ${this.deck.length}`;
+    }
+  },
+
+  syncDiveButton() {
+    const val = document.getElementById('answer-input').value.trim();
+    document.getElementById('btn-dive').classList.toggle('ready', val.length > 0);
+  },
+
+  submitAnswer() {
+    if (this.phase !== 'prompt') return;
+    const inp = document.getElementById('answer-input');
+    const raw = inp.value.trim();
+    if (!raw) return;
+
+    const p = this.deck[this.roundIdx];
+
+    // If user is confirming a suggested autocorrect
+    if (this.pendingSuggestion && normalizeStr(raw) === normalizeStr(this.pendingSuggestion.display)) {
+      const m = this.pendingSuggestion;
+      this.pendingSuggestion = null;
+      this.landResult(m.display, m.tier, raw);
+      return;
+    }
+
+    const res = evaluateAnswer(p, raw, !!Store.data.settings.autocorrect);
+    if (res.status === 'exact') {
+      this.pendingSuggestion = null;
+      this.landResult(res.match.display, res.match.tier, raw);
+    } else if (res.status === 'suggest') {
+      this.pendingSuggestion = res.match;
+      document.getElementById('reject-pill').classList.remove('active');
+      document.getElementById('corr-from').textContent = raw;
+      document.getElementById('corr-to').textContent = res.match.display;
+      document.getElementById('correction-pill').classList.add('active');
+      Anim.popCorrection();
+      inp.value = res.match.display;
+      inp.select();
+      SFX.correctHint();
+    } else {
+      this.pendingSuggestion = null;
+      document.getElementById('correction-pill').classList.remove('active');
+      const rej = document.getElementById('reject-pill');
+      rej.classList.add('active');
+      Anim.shakeReject();
+      SFX.reject();
+      inp.select();
+    }
+  },
+
+  passRound() {
+    if (this.phase !== 'prompt') return;
+    clearInterval(this.timerInterval);
+    this.landResult(null, 'miss', '');
+  },
+
+  landResult(displayAnswer, tierKey, rawInput) {
+    this.phase = 'diving';
+    clearInterval(this.timerInterval);
+    document.getElementById('edge-hot').classList.remove('active');
+    document.getElementById('input-dock').classList.remove('hot');
+    document.getElementById('krill-actor').classList.remove('hot');
+
+    const p = this.deck[this.roundIdx];
+    const t = TIERS[tierKey] || TIERS.miss;
+    const sinkMeters = t.pts * 10;
+    const oldDepth = this.depth;
+    const oldScore = this.score;
+
+    this.score += t.pts;
+    this.depth += sinkMeters;
+    if (this.mode === 'endless') {
+      if (tierKey === 'miss') this.airTanks = Math.max(0, this.airTanks - 1);
+      else if (tierKey === 'krillion') this.airTanks = Math.min(3, this.airTanks + 1);
+    }
+
+    this.results.push({
+      prompt: p,
+      answer: displayAnswer || '—',
+      rawInput,
+      tier: tierKey,
+      pts: t.pts,
+      meters: sinkMeters
+    });
+
+    SFX.dive(t.pts);
+
+    Anim.playDescent(oldDepth, this.depth, oldScore, this.score, tierKey, () => {
+      this.phase = 'landed';
+      this.renderHUD();
+
+      document.getElementById('landed-icon').innerHTML = renderTierIconSVG(tierKey, 78);
+      const tierEl = document.getElementById('landed-tier');
+      tierEl.textContent = t.name;
+      tierEl.style.color = t.color;
+      tierEl.style.textShadow = `0 0 22px ${t.color}`;
+
+      document.getElementById('landed-answer').textContent = displayAnswer ? `“${displayAnswer}”` : 'NO ANSWER';
+      const ptsEl = document.getElementById('landed-pts');
+      ptsEl.textContent = t.pts > 0 ? `+${t.pts} PTS · sink ${sinkMeters.toLocaleString()}m` : '+0 PTS · no descent';
+      ptsEl.style.color = t.color;
+
+      let flavor = t.flavor;
+      if (this.mode === 'endless' && tierKey === 'miss') {
+        flavor = this.airTanks > 0 ? `Lost 1 air tank — ${this.airTanks} remaining.` : 'Final air tank depleted. Surfacing...';
+      } else if (this.mode === 'endless' && tierKey === 'krillion') {
+        flavor = 'ONE IN A KRILLION! +1 air tank restored!';
+      }
+      document.getElementById('landed-flavor').textContent = flavor;
+
+      const factEl = document.getElementById('landed-fact');
+      if (tierKey === 'krillion' && p.k && p.k[1]) {
+        factEl.textContent = '★ ' + p.k[1];
+        factEl.style.display = 'block';
+      } else {
+        factEl.style.display = 'none';
+      }
+
+      const isLast = (this.mode === 'endless' && this.airTanks <= 0) ||
+                     (this.mode !== 'endless' && this.roundIdx >= this.deck.length - 1);
+      const nextBtn = document.getElementById('btn-next-round');
+      nextBtn.textContent = isLast ? 'SURFACE ▲' : 'DESCEND ▼';
+
+      document.getElementById('landed-panel').classList.add('active');
+      nextBtn.focus();
+    });
+  },
+
+  nextRound() {
+    if (this.phase !== 'landed') return;
+    SFX.click();
+    const isLast = (this.mode === 'endless' && this.airTanks <= 0) ||
+                   (this.mode !== 'endless' && this.roundIdx >= this.deck.length - 1);
+    if (isLast) {
+      this.finishDive();
+    } else {
+      this.roundIdx++;
+      this.startRound();
+    }
+  },
+
+  finishDive() {
+    this.phase = 'done';
+    clearInterval(this.timerInterval);
+    document.body.classList.remove('playing');
+
+    // Update persistent logbook & award depth tokens
+    Store.data.divesPlayed += 1;
+    Store.data.tokens += this.depth;
+    if (this.mode === 'endless') {
+      if (this.depth > Store.data.bestEndless) Store.data.bestEndless = this.depth;
+    } else {
+      Store.data.totalScore += this.score;
+      if (this.score > Store.data.bestClassic) Store.data.bestClassic = this.score;
+    }
+    Store.data.streak += 1;
+    Store.save();
+    syncPersistentUI();
+
+    // Surface animation
+    this.updateKrillPose('done');
+    this.renderDoneScreen();
+    this.showScreen('screen-done');
+    document.getElementById('screen-done').scrollTop = 0;
+    Anim.surfaceToDone();
+  },
+
+  renderDoneScreen() {
+    document.getElementById('done-mini-logo').innerHTML = renderPixelLogoSVG('KRILLION', { px: 3, gap: 1, cls: 'done-mini-logo' });
+    const modeLabel = this.mode === 'archive' ? this.archiveKey.toUpperCase()
+                    : this.mode === 'endless' ? `ENDLESS DIVE · ${this.results.length} PROMPTS`
+                    : `UNLIMITED DIVE #${this.diveNumber} COMPLETE`;
+    document.getElementById('done-complete-tag').textContent = modeLabel;
+    document.getElementById('done-score-mount').innerHTML = renderPixelLogoSVG(String(this.score), { px: 7, gap: 2, chromatic: false, cls: 'done-score-svg' });
+    document.getElementById('done-depth-tag').textContent = `-${this.depth.toLocaleString()}m`;
+    document.getElementById('done-krill-badge').innerHTML = renderKrillSVG(Store.data.skin);
+
+    // Bell Curve SVG (classic 0..700 scale or scaled for endless)
+    const maxScale = this.mode === 'endless' ? Math.max(700, Math.ceil((this.score + 150) / 100) * 100) : 700;
+    const mean = this.mode === 'endless' ? 290 : 255;
+    const sd = this.mode === 'endless' ? 140 : 108;
+    const z = (this.score - mean) / sd;
+    const erf = (x) => {
+      const sign = x >= 0 ? 1 : -1;
+      const ax = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * ax);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+      return sign * y;
+    };
+    const pct = Math.max(1, Math.min(99, Math.round(50 * (1 + erf(z / Math.SQRT2)))));
+    document.getElementById('bell-caption').textContent = `BETTER THAN ${pct}% OF DIVERS · +${this.depth.toLocaleString()} DEPTH TOKENS`;
+
+    const bellSvg = document.getElementById('bell-svg');
+    const padL = 14, padR = 14, baseY = 108, peakH = 88, plotW = 440 - padL - padR;
+    let pts = [];
+    for (let i = 0; i <= 80; i++) {
+      const val = (i / 80) * maxScale;
+      const g = Math.exp(-0.5 * Math.pow((val - mean) / sd, 2));
+      const x = padL + (i / 80) * plotW;
+      const y = baseY - g * peakH;
+      pts.push([x, y]);
+    }
+    const linePath = 'M ' + pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L ');
+    const fillPath = `${linePath} L ${(padL + plotW).toFixed(1)},${baseY} L ${padL},${baseY} Z`;
+    const clampedScore = Math.min(maxScale, this.score);
+    const youX = padL + (clampedScore / maxScale) * plotW;
+    const youG = Math.exp(-0.5 * Math.pow((clampedScore - mean) / sd, 2));
+    const youY = baseY - youG * peakH;
+
+    let ticks = '';
+    const step = maxScale <= 700 ? 100 : Math.ceil(maxScale / 7 / 100) * 100;
+    for (let v = 0; v <= maxScale; v += step) {
+      const tx = padL + (v / maxScale) * plotW;
+      ticks += `<text x="${tx}" y="126" fill="#5e789e" font-size="10" text-anchor="middle" font-family="Courier New, monospace">${v}</text>`;
+    }
+    bellSvg.innerHTML = `
+      <defs>
+        <pattern id="bellScan" width="4" height="4" patternUnits="userSpaceOnUse">
+          <rect width="4" height="2" fill="rgba(77,227,255,0.28)"/>
+          <rect y="2" width="4" height="2" fill="rgba(77,227,255,0.08)"/>
+        </pattern>
+      </defs>
+      <path d="${fillPath}" fill="url(#bellScan)"/>
+      <path id="bell-line-path" d="${linePath}" fill="none" stroke="#4de3ff" stroke-width="2"/>
+      <line x1="${padL}" y1="${baseY}" x2="${padL + plotW}" y2="${baseY}" stroke="#243b61" stroke-width="1"/>
+      <g id="bell-you-group">
+        <line x1="${youX}" y1="${youY}" x2="${youX}" y2="${baseY}" stroke="#ff5d8f" stroke-width="2"/>
+        <circle cx="${youX}" cy="${youY}" r="4.5" fill="#ff5d8f"/>
+        <text x="${youX}" y="136" fill="#ff5d8f" font-size="10" font-weight="700" text-anchor="middle" font-family="Courier New, monospace">YOU</text>
+      </g>
+      ${ticks}
+    `;
+
+    // Dive Log Tether Drop Chart (with GSAP tether-line & tether-node hooks)
+    const logSvg = document.getElementById('divelog-svg');
+    const shownResults = this.results.slice(0, 14);
+    const cols = shownResults.length;
+    const chartL = 36, chartR = 428, chartT = 18, chartB = 156;
+    let logHTML = '';
+    [0, 25, 50, 75, 100].forEach(v => {
+      const y = chartT + (v / 100) * (chartB - chartT);
+      logHTML += `<line x1="${chartL}" y1="${y}" x2="${chartR}" y2="${y}" stroke="#1c2f4d" stroke-dasharray="3 4"/>`;
+      logHTML += `<text x="${chartL - 6}" y="${y + 3}" fill="#5e789e" font-size="9" text-anchor="end" font-family="Courier New, monospace">${v === 0 ? '0' : '-' + v}</text>`;
+    });
+    shownResults.forEach((r, i) => {
+      const x = chartL + ((i + 0.5) / cols) * (chartR - chartL);
+      const y = chartT + (r.pts / 100) * (chartB - chartT);
+      const t = TIERS[r.tier] || TIERS.miss;
+      logHTML += `<line class="tether-line" x1="${x}" y1="${chartT}" x2="${x}" y2="${y}" data-y2="${y}" stroke="${t.color}" stroke-opacity="0.6" stroke-width="1.5"/>`;
+      logHTML += `<circle class="tether-node" cx="${x}" cy="${y}" r="5.5" fill="${t.color}" style="filter:drop-shadow(0 0 6px ${t.color})"/>`;
+      logHTML += `<text x="${x}" y="${chartB + 14}" fill="#5e789e" font-size="9" text-anchor="middle" font-family="Courier New, monospace">${i + 1}</text>`;
+    });
+    logSvg.innerHTML = logHTML;
+
+    // The Bearing (5 classic brackets)
+    const bearings = [
+      { min: 0, max: 150, range: '0–150', tier: 'plankton', text: 'Plankton. Plenty of ocean left down there.' },
+      { min: 151, max: 250, range: '151–250', tier: 'schooler', text: 'Schooler. Swimming with the school.' },
+      { min: 251, max: 350, range: '251–350', tier: 'rare', text: 'Rare. Below the thermocline. Nice.' },
+      { min: 351, max: 449, range: '351–449', tier: 'deepCut', text: 'Deep cut. Seriously deep dive.' },
+      { min: 450, max: 999999, range: '450+', tier: 'krillion', text: 'One in a krillion. Trench dweller. Absurd.' }
+    ];
+    document.getElementById('bearing-list').innerHTML = bearings.map(b => {
+      const act = this.score >= b.min && this.score <= b.max;
+      const t = TIERS[b.tier];
+      return `<div class="bearing-row ${act ? 'active' : ''}">
+        <span class="bearing-icon">${renderTierIconSVG(b.tier, 16)}</span>
+        <span style="color:${t.color}">${b.range}</span>
+        <span>${b.text}</span>
+      </div>`;
+    }).join('');
+
+    // The Catch Accordion
+    const catchEl = document.getElementById('catch-list');
+    catchEl.innerHTML = '';
+    this.results.forEach((r, idx) => {
+      const t = TIERS[r.tier] || TIERS.miss;
+      const p = r.prompt;
+      const index = buildPromptIndex(p);
+      const counts = { all: index.entries.length, krillion: 0, deepCut: 0, rare: 0, schooler: 0, tooClever: 0, plankton: 0 };
+      index.entries.forEach(e => counts[e.tier] = (counts[e.tier] || 0) + 1);
+
+      const item = document.createElement('div');
+      item.className = 'catch-item';
+      item.innerHTML = `
+        <button class="catch-head" type="button">
+          <span class="catch-num">${idx + 1}</span>
+          <span>${renderTierIconSVG(r.tier, 20)}</span>
+          <div>
+            <div class="catch-q">${escapeHTML(p.q)}</div>
+            <div class="catch-ans">${escapeHTML(r.answer)}</div>
+          </div>
+          <span class="catch-pts" style="color:${t.color}">${r.pts > 0 ? '+' + r.pts : '0'}</span>
+        </button>
+        <div class="catch-body">
+          <div class="catch-krillion-spotlight">
+            <div class="catch-krillion-title">
+              <span>★ ONE IN A KRILLION: ${escapeHTML(p.k[0])}</span>
+              <span>+100</span>
+            </div>
+            <div class="catch-krillion-fact">${escapeHTML(p.k[1] || '')}</div>
+          </div>
+          <div class="tier-pills"></div>
+          <input class="catch-search" type="text" placeholder="Search all ${counts.all} accepted answers..." />
+          <div class="catch-answers-scroll"></div>
+        </div>
+      `;
+
+      let activeFilter = 'all';
+      const pillsWrap = item.querySelector('.tier-pills');
+      const searchInput = item.querySelector('.catch-search');
+      const listWrap = item.querySelector('.catch-answers-scroll');
+
+      const pillDefs = [
+        ['all', 'All', '#e8f1ff'],
+        ['krillion', 'Krillion', TIERS.krillion.color],
+        ['deepCut', 'Deep Cut', TIERS.deepCut.color],
+        ['rare', 'Rare', TIERS.rare.color],
+        ['schooler', 'Schooler', TIERS.schooler.color],
+        ['tooClever', 'Too Clever', TIERS.tooClever.color],
+        ['plankton', 'Plankton', TIERS.plankton.color]
+      ];
+
+      function renderAnswersList() {
+        const q = normalizeStr(searchInput.value);
+        let filtered = index.entries;
+        if (activeFilter !== 'all') filtered = filtered.filter(e => e.tier === activeFilter);
+        if (q) filtered = filtered.filter(e => e.norm.includes(q));
+        const limit = 140;
+        const rows = filtered.slice(0, limit).map(e => {
+          const et = TIERS[e.tier];
+          const isMine = r.answer && normalizeStr(r.answer) === e.norm;
+          return `<div class="catch-ans-row ${isMine ? 'mine' : ''}">
+            <span>${escapeHTML(e.display)}${isMine ? ' <b style="color:#4de3ff">(YOU)</b>' : ''}</span>
+            <span style="color:${et.color};font-weight:700">+${et.pts}</span>
+          </div>`;
+        }).join('');
+        listWrap.innerHTML = rows || '<div style="padding:10px;color:#5c769c;font-size:12px">No matching answers in this filter.</div>';
+        if (filtered.length > limit) {
+          listWrap.innerHTML += `<div style="padding:6px;text-align:center;color:#5c769c;font-size:11px">Showing ${limit} of ${filtered.length} — use search to filter</div>`;
+        }
+      }
+
+      pillDefs.forEach(([key, lbl, col]) => {
+        if (key !== 'all' && !counts[key]) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tier-pill' + (key === 'all' ? ' active' : '');
+        btn.style.color = key === 'all' ? '#e8f1ff' : col;
+        btn.textContent = `${lbl} ${counts[key]}`;
+        btn.addEventListener('click', () => {
+          activeFilter = key;
+          pillsWrap.querySelectorAll('.tier-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderAnswersList();
+        });
+        pillsWrap.appendChild(btn);
+      });
+
+      searchInput.addEventListener('input', renderAnswersList);
+      item.querySelector('.catch-head').addEventListener('click', () => {
+        const wasOpen = item.classList.contains('open');
+        item.classList.toggle('open', !wasOpen);
+        if (!wasOpen && !listWrap.innerHTML) renderAnswersList();
+      });
+
+      catchEl.appendChild(item);
+    });
+
+    // Logbook Stats
+    const avg = Store.data.divesPlayed > 0 ? Math.round(Store.data.totalScore / Store.data.divesPlayed) : 0;
+    document.getElementById('seen-progress-text').textContent = `${Store.data.seenIds.length} / ${PROMPTS.length} PROMPTS SEEN`;
+    document.getElementById('logbook-grid').innerHTML = `
+      <div class="logbook-cell"><div class="logbook-val">${Store.data.streak}</div><div class="logbook-lbl">STREAK</div></div>
+      <div class="logbook-cell"><div class="logbook-val">${Store.data.divesPlayed}</div><div class="logbook-lbl">PLAYED</div></div>
+      <div class="logbook-cell"><div class="logbook-val">${avg}</div><div class="logbook-lbl">AVG PTS</div></div>
+      <div class="logbook-cell"><div class="logbook-val">${Store.data.bestClassic}</div><div class="logbook-lbl">BEST</div></div>
+    `;
+  },
+
+  copyResult() {
+    const emojis = this.results.map(r => (TIERS[r.tier] || TIERS.miss).emoji).join('');
+    const title = this.mode === 'archive' ? `KRILLION ${this.archiveKey}`
+                : this.mode === 'endless' ? `KRILLION ENDLESS (${this.results.length} prompts)`
+                : `KRILLION UNLIMITED #${this.diveNumber}`;
+    const text = `${title}\n${this.score} pts · -${this.depth.toLocaleString()}m\n${emojis}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('RESULT COPIED TO CLIPBOARD')).catch(() => showToast(text));
+    } else {
+      showToast('RESULT READY: ' + emojis);
+    }
+    SFX.click();
+  },
+
+  goHome() {
+    this.phase = 'start';
+    clearInterval(this.timerInterval);
+    document.body.classList.remove('playing');
+    document.getElementById('edge-hot').classList.remove('active');
+    Ocean.clearTierLines();
+    Ocean.isDiving = false;
+    if (typeof gsap !== 'undefined') gsap.to(Ocean, { depth: 0, duration: 0.7, ease: 'power3.inOut' });
+    else Ocean.depth = 0;
+    this.updateKrillPose('start');
+    this.showScreen('screen-start');
+    syncStartModeUI();
+    Anim.enterStart();
+  },
+
+  showScreen(id) {
+    document.querySelectorAll('.screen').forEach(el => el.classList.toggle('active', el.id === id));
+  },
+
+  updateKrillPose(state) {
+    const k = document.getElementById('krill-actor');
+    if (state === 'start') {
+      k.style.top = '67%';
+      k.style.left = 'clamp(42px, 18vw, 220px)';
+      k.style.opacity = '0.95';
+    } else if (state === 'play') {
+      k.style.top = '54%';
+      k.style.left = 'clamp(36px, 19vw, 240px)';
+      k.style.opacity = '1';
+    } else {
+      k.style.opacity = '0';
+    }
+  }
+};
+
+// ===================== UI HELPERS & MODALS =====================
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function syncPersistentUI() {
+  document.getElementById('token-count').textContent = Store.data.tokens.toLocaleString();
+  document.getElementById('wardrobe-tokens').textContent = Store.data.tokens.toLocaleString();
+  document.getElementById('krill-actor').innerHTML = renderKrillSVG(Store.data.skin);
+  document.getElementById('icon-sound-on').style.display = Store.data.settings.sound ? 'block' : 'none';
+  document.getElementById('icon-sound-off').style.display = Store.data.settings.sound ? 'none' : 'block';
+  document.getElementById('meta-dive-id').textContent = `DIVE #${Store.data.divesPlayed + 1} · BEST ${(Store.data.bestClassic * 10).toLocaleString()}m`;
+  document.getElementById('drawer-stats-mini').textContent = `PLAYED: ${Store.data.divesPlayed} · TOKENS: ◆${Store.data.tokens.toLocaleString()}`;
+}
+
+function syncStartModeUI() {
+  document.querySelectorAll('#mode-tabs .mode-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === Game.mode);
+  });
+  const sub = document.getElementById('hero-sub-text');
+  const tag = document.getElementById('hero-tagline');
+  const desc = document.getElementById('mode-desc-text');
+  const badge = document.getElementById('active-pack-badge');
+  const pDef = PACK_DEFS.find(x => x.id === Game.pack) || PACK_DEFS[0];
+  badge.textContent = pDef.name;
+
+  if (Game.mode === 'endless') {
+    sub.textContent = 'ENDLESS ABYSS';
+    tag.textContent = '3 air tanks · infinite prompts · krillion restores +1 tank';
+    desc.textContent = 'Survive as deep as you can · zero repeats';
+  } else if (Game.mode === 'blitz') {
+    sub.textContent = '15s BLITZ DIVE';
+    tag.textContent = '7 prompts · 15 seconds each · high pressure speedrun';
+    desc.textContent = 'Fast 15s clock · pure instinct & rarity';
+  } else if (Game.mode === 'zen') {
+    sub.textContent = 'ZEN DESCENT';
+    tag.textContent = '7 prompts · no timer · think as deep as you like';
+    desc.textContent = 'Relaxed untimed mode · hunt for 100-pt gems';
+  } else {
+    sub.textContent = 'UNLIMITED DIVE';
+    const tl = Store.data.settings.timer > 0 ? `${Store.data.settings.timer}s clock` : 'no timer';
+    const tlLong = Store.data.settings.timer > 0 ? `${Store.data.settings.timer} seconds each` : 'no timer';
+    tag.textContent = `7 prompts · ${tlLong} · rarer answers sink deeper`;
+    desc.textContent = `7 prompts · ${tl} · non-repeating shuffle`;
+  }
+}
+
+function openModal(id) {
+  SFX.click();
+  closeDrawer();
+  if (id === 'modal-packs') renderPacksModal();
+  if (id === 'modal-archive') renderArchiveModal();
+  if (id === 'modal-wardrobe') renderWardrobeModal();
+  if (id === 'modal-settings') renderSettingsModal();
+  document.getElementById(id).classList.add('open');
+  Anim.openModal(id);
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+function openDrawer() {
+  SFX.click();
+  document.getElementById('drawer').classList.add('open');
+  Anim.openDrawer();
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+}
+
+function renderPacksModal() {
+  const grid = document.getElementById('pack-grid');
+  grid.innerHTML = PACK_DEFS.map(p => {
+    const count = p.id === 'all' ? PROMPTS.filter(x => x.pack !== 'turkish').length : PROMPTS.filter(x => x.pack === p.id).length;
+    const sel = Game.pack === p.id;
+    return `<button class="pack-card ${sel ? 'selected' : ''}" data-pack="${p.id}">
+      <div class="pack-card-name">${p.name}</div>
+      <div class="pack-card-meta">${count} PROMPTS</div>
+      <div class="pack-card-desc">${p.desc}</div>
+    </button>`;
+  }).join('');
+  grid.querySelectorAll('.pack-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Game.pack = btn.dataset.pack;
+      if (Game.mode === 'archive') Game.mode = 'classic';
+      closeModal('modal-packs');
+      syncStartModeUI();
+      Game.startDive();
+    });
+  });
+}
+
+function renderArchiveModal() {
+  const grid = document.getElementById('archive-grid');
+  grid.innerHTML = ARCHIVE_DIVES.map(a => `
+    <button class="pack-card" data-arch="${escapeHTML(a.id)}">
+      <div class="pack-card-name">${a.title}</div>
+      <div class="pack-card-meta">${a.date} · 7 PROMPTS</div>
+      <div class="pack-card-desc">${a.desc}</div>
+    </button>
+  `).join('');
+  grid.querySelectorAll('.pack-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Game.archiveKey = btn.dataset.arch;
+      closeModal('modal-archive');
+      Game.startDive('archive');
+    });
+  });
+}
+
+function renderWardrobeModal() {
+  document.getElementById('wardrobe-tokens').textContent = Store.data.tokens.toLocaleString();
+  const grid = document.getElementById('skin-grid');
+  grid.innerHTML = KRILL_SKINS.map(s => {
+    const owned = Store.data.unlockedSkins.includes(s.id);
+    const equipped = Store.data.skin === s.id;
+    const label = equipped ? 'EQUIPPED ★' : (owned ? 'OWNED · EQUIP' : `◆ ${s.cost.toLocaleString()}`);
+    return `<button class="skin-card ${equipped ? 'equipped' : ''}" data-skin="${s.id}">
+      <div class="skin-preview">${renderKrillSVG(s.id)}</div>
+      <div class="skin-name">${s.name}</div>
+      <div class="skin-cost">${label}</div>
+    </button>`;
+  }).join('');
+  grid.querySelectorAll('.skin-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = KRILL_SKINS.find(x => x.id === btn.dataset.skin);
+      if (!s) return;
+      if (Store.data.unlockedSkins.includes(s.id)) {
+        Store.data.skin = s.id;
+        Store.save();
+        syncPersistentUI();
+        renderWardrobeModal();
+        const el = document.querySelector(`#skin-grid [data-skin="${s.id}"]`);
+        if (typeof gsap !== 'undefined' && el) gsap.fromTo(el, { scale: 0.92 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
+        showToast(`EQUIPPED ${s.name.toUpperCase()}`);
+        SFX.click();
+      } else if (Store.data.tokens >= s.cost) {
+        Store.data.tokens -= s.cost;
+        Store.data.unlockedSkins.push(s.id);
+        Store.data.skin = s.id;
+        Store.save();
+        syncPersistentUI();
+        renderWardrobeModal();
+        const el = document.querySelector(`#skin-grid [data-skin="${s.id}"]`);
+        Anim.celebrateSkin(el);
+        showToast(`UNLOCKED ${s.name.toUpperCase()}!`);
+        SFX.dive(85);
+      } else {
+        if (typeof gsap !== 'undefined') gsap.fromTo(btn, { x: -6 }, { x: 0, duration: 0.35, ease: 'elastic.out(1.2, 0.3)' });
+        showToast(`NEED ${(s.cost - Store.data.tokens).toLocaleString()} MORE DEPTH TOKENS`);
+        SFX.reject();
+      }
+    });
+  });
+}
+
+function renderSettingsModal() {
+  const s = Store.data.settings;
+  const setActive = (groupId, val) => {
+    document.querySelectorAll(`#${groupId} .seg-btn`).forEach(b => b.classList.toggle('active', b.dataset.val === String(val)));
+  };
+  setActive('set-timer-group', s.timer);
+  setActive('set-crt-group', s.crt);
+  setActive('set-auto-group', s.autocorrect);
+  setActive('set-sound-group', s.sound);
+}
+
+// ===================== INITIALIZATION & EVENTS =====================
+function boot() {
+  Store.load();
+  Ocean.init();
+
+  // Mount chromatic pixel hero logo
+  document.getElementById('hero-logo-mount').innerHTML = renderPixelLogoSVG('KRILLION', { px: 9, gap: 2, cls: 'hero-title-svg' });
+
+  // Count total answers dynamically for badge
+  let totalAns = 0;
+  PROMPTS.forEach(p => { totalAns += buildPromptIndex(p).entries.length; });
+  document.getElementById('pool-counter').textContent = `${PROMPTS.length} PROMPTS · ${totalAns.toLocaleString()} ANSWERS`;
+
+  syncPersistentUI();
+  syncStartModeUI();
+  Game.updateKrillPose('start');
+  Anim.enterStart();
+
+  // Mode tabs
+  document.querySelectorAll('#mode-tabs .mode-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      SFX.click();
+      Game.mode = btn.dataset.mode;
+      syncStartModeUI();
+      if (typeof gsap !== 'undefined') {
+        gsap.fromTo('#hero-sub-text', { y: -6, opacity: 0.4 }, { y: 0, opacity: 1, duration: 0.25, ease: 'power2.out' });
+        gsap.fromTo(btn, { scale: 0.94 }, { scale: 1, duration: 0.25, ease: 'back.out(2)' });
+      }
+    });
+  });
+
+  // Start screen buttons
+  document.getElementById('btn-htp').addEventListener('click', () => {
+    SFX.click();
+    const box = document.getElementById('htp-box');
+    const open = box.classList.toggle('open');
+    document.getElementById('btn-htp').textContent = open ? '▾ HOW TO PLAY' : '▸ HOW TO PLAY';
+    if (open && typeof gsap !== 'undefined') {
+      gsap.fromTo(box, { y: -8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: 'power2.out' });
+    }
+  });
+  document.getElementById('btn-begin').addEventListener('click', () => Game.startDive());
+  document.getElementById('btn-open-archive').addEventListener('click', () => openModal('modal-archive'));
+  document.getElementById('btn-open-packs').addEventListener('click', () => openModal('modal-packs'));
+  document.getElementById('btn-turkish-quick').addEventListener('click', () => {
+    Game.pack = 'turkish';
+    if (Game.mode === 'archive') Game.mode = 'classic';
+    syncStartModeUI();
+    Game.startDive();
+  });
+
+  // Top controls
+  document.getElementById('btn-menu').addEventListener('click', openDrawer);
+  document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+  document.getElementById('drawer').addEventListener('click', (e) => { if (e.target.id === 'drawer') closeDrawer(); });
+  document.getElementById('btn-sound').addEventListener('click', () => {
+    Store.data.settings.sound = Store.data.settings.sound ? 0 : 1;
+    SFX.enabled = !!Store.data.settings.sound;
+    Store.save();
+    syncPersistentUI();
+    if (SFX.enabled) SFX.click();
+  });
+  document.getElementById('btn-settings').addEventListener('click', () => openModal('modal-settings'));
+  document.getElementById('btn-wardrobe').addEventListener('click', () => openModal('modal-wardrobe'));
+  document.getElementById('btn-tokens').addEventListener('click', () => openModal('modal-wardrobe'));
+
+  // Drawer links
+  document.querySelectorAll('.drawer-link').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const nav = btn.dataset.nav;
+      closeDrawer();
+      if (nav === 'classic') { Game.pack = 'all'; Game.startDive('classic'); }
+      else if (nav === 'endless') { Game.startDive('endless'); }
+      else if (nav === 'packs') openModal('modal-packs');
+      else if (nav === 'archive') openModal('modal-archive');
+      else if (nav === 'turkish') { Game.pack = 'turkish'; Game.startDive('classic'); }
+      else if (nav === 'wardrobe') openModal('modal-wardrobe');
+      else if (nav === 'settings') openModal('modal-settings');
+      else if (nav === 'home') Game.goHome();
+    });
+  });
+
+  // Modals close
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bg => {
+    bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); });
+  });
+
+  // Settings segmented controls
+  const bindSeg = (groupId, key, onChange) => {
+    document.querySelectorAll(`#${groupId} .seg-btn`).forEach(btn => {
+      btn.addEventListener('click', () => {
+        Store.data.settings[key] = Number(btn.dataset.val);
+        Store.save();
+        renderSettingsModal();
+        if (onChange) onChange(Store.data.settings[key]);
+        SFX.click();
+      });
+    });
+  };
+  bindSeg('set-timer-group', 'timer', () => syncStartModeUI());
+  bindSeg('set-crt-group', 'crt', (v) => document.body.classList.toggle('no-crt', !v));
+  bindSeg('set-auto-group', 'autocorrect');
+  bindSeg('set-sound-group', 'sound', (v) => { SFX.enabled = !!v; syncPersistentUI(); });
+  document.getElementById('btn-reset-seen').addEventListener('click', () => {
+    Store.data.seenIds = [];
+    Store.save();
+    showToast('PROMPT POOL RESHUFFLED');
+    SFX.click();
+  });
+
+  // Gameplay input events
+  const inp = document.getElementById('answer-input');
+  inp.addEventListener('input', () => {
+    Game.syncDiveButton();
+    document.getElementById('reject-pill').classList.remove('active');
+    if (Game.pendingSuggestion && normalizeStr(inp.value) !== normalizeStr(Game.pendingSuggestion.display)) {
+      Game.pendingSuggestion = null;
+      document.getElementById('correction-pill').classList.remove('active');
+    }
+  });
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); Game.submitAnswer(); }
+    else if (e.key === 'Escape') { e.preventDefault(); Game.passRound(); }
+  });
+  document.getElementById('btn-dive').addEventListener('click', () => Game.submitAnswer());
+  document.getElementById('btn-pass').addEventListener('click', () => Game.passRound());
+  document.getElementById('btn-next-round').addEventListener('click', () => Game.nextRound());
+
+  // Keyboard shortcut on landed reveal
+  window.addEventListener('keydown', (e) => {
+    if (Game.phase === 'landed' && (e.key === 'Enter' || e.key === ' ')) {
+      if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+      e.preventDefault();
+      Game.nextRound();
+    }
+  });
+
+  // End-of-dive screen buttons
+  document.getElementById('btn-copy-result').addEventListener('click', () => Game.copyResult());
+  document.getElementById('btn-keep-diving').addEventListener('click', () => {
+    if (Game.mode === 'archive') Game.mode = 'classic';
+    Game.startDive();
+  });
+  document.getElementById('btn-done-archive').addEventListener('click', () => openModal('modal-archive'));
+  document.getElementById('btn-done-packs').addEventListener('click', () => openModal('modal-packs'));
+  document.getElementById('btn-done-endless').addEventListener('click', () => Game.startDive('endless'));
+  document.getElementById('btn-done-home').addEventListener('click', () => Game.goHome());
+}
+
+boot();
+</script>
+</body>
+</html>
