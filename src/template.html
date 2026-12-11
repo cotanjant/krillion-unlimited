@@ -6,6 +6,7 @@
 <title>KRILLION · Unlimited Dive</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050a14'/%3E%3Crect x='5' y='4' width='6' height='6' fill='%23ff5d8f'/%3E%3Crect x='4' y='9' width='5' height='4' fill='%23ff5d8f'/%3E%3Crect x='6' y='5' width='2' height='2' fill='%23ffffff'/%3E%3C/svg%3E" />
 <style>
+/*__FONTS_CSS__*/
   :root {
     --color-abyss: #050a14;
     --color-shallow: #101d33;
@@ -24,7 +25,8 @@
     --tier-deepcut: #9d7bff;
     --tier-krillion: #ffd166;
     --tier-miss: #5d739c;
-    --font-ui: 'VT323', 'Share Tech Mono', 'Courier New', ui-monospace, monospace;
+    --font-ui: 'VT323', ui-monospace, monospace;
+    font-synthesis: none;
   }
 
   * {
@@ -42,8 +44,15 @@
     background: var(--color-abyss);
     color: var(--color-foam);
     font-family: var(--font-ui);
+    font-weight: 400;
+    font-synthesis: none;
     user-select: none;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
+  }
+  button, input {
+    font-family: inherit;
+    font-weight: 400;
+    font-synthesis: none;
   }
 
   /* Full-screen ocean canvas */
@@ -74,6 +83,14 @@
     transition: opacity 0.25s;
   }
   body.no-crt .ds-crt { opacity: 0; }
+  .ds-crt.zap {
+    animation: crtZap 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes crtZap {
+    0%   { opacity: 0.94; background: rgba(77, 227, 255, 0.26); }
+    35%  { opacity: 0.8; background: rgba(255, 93, 143, 0.16); }
+    100% { opacity: 0.52; }
+  }
 
   .ds-vignette {
     position: fixed;
@@ -172,12 +189,13 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px;
+    padding: 3px 10px;
     background: rgba(11, 21, 38, 0.88);
     border: 1px solid #243b61;
     color: var(--tier-krillion);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1;
     cursor: pointer;
     letter-spacing: 0.06em;
   }
@@ -194,9 +212,7 @@
     z-index: 15;
     pointer-events: none;
     transform: translate(-50%, -50%);
-    transition: top 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.3s;
+    transition: opacity 0.25s;
   }
   #krill-actor svg {
     width: 100%;
@@ -250,27 +266,43 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
-  .hero-title-svg {
-    width: min(500px, 88vw);
-    height: auto;
-    filter: drop-shadow(0 0 22px rgba(77, 227, 255, 0.38));
-    image-rendering: pixelated;
+  .ds-title {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-ui);
+    font-size: clamp(68px, 16vw, 126px);
+    font-weight: 400;
+    line-height: 0.88;
+    letter-spacing: 0.08em;
+    color: #e8f1ff;
+    text-shadow:
+      -4px 3px 0 #ff5d8f,
+      4px -3px 0 rgba(77, 227, 255, 0.85),
+      0 0 30px rgba(77, 227, 255, 0.35);
+    user-select: none;
+  }
+  .ds-title-ch {
+    display: inline-block;
+    will-change: transform, opacity;
   }
   .hero-sub {
     color: #36c9e8;
-    font-size: clamp(16px, 2.6vw, 22px);
-    font-weight: 700;
-    letter-spacing: 0.34em;
+    font-size: clamp(22px, 4.8vw, 30px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
     text-shadow: 0 1px 10px rgba(77, 227, 255, 0.45), 0 1px 0 rgba(5, 10, 20, 0.4);
   }
   .hero-tagline {
     color: #3d5678;
-    font-size: clamp(12px, 1.8vw, 15px);
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-size: clamp(16px, 2.8vw, 21px);
+    font-weight: 400;
+    letter-spacing: 0.05em;
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
   }
 
@@ -286,8 +318,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12px;
-    letter-spacing: 0.14em;
+    font-size: 17px;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
   .htp-toggle {
@@ -295,8 +327,9 @@
     border: none;
     color: #8ca8d0;
     font-family: inherit;
-    font-size: 12px;
-    letter-spacing: 0.16em;
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     cursor: pointer;
     padding: 4px 0;
@@ -308,14 +341,14 @@
     background: rgba(11, 21, 38, 0.92);
     border: 1px solid #243b61;
     padding: 12px 14px;
-    font-size: 12px;
-    line-height: 1.65;
+    font-size: 17px;
+    line-height: 1.45;
     color: #a9c0e2;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
   }
   .htp-box.open { display: block; }
-  .htp-box b { color: var(--color-lumen-cyan); }
+  .htp-box b { color: var(--color-lumen-cyan); font-weight: 400; }
   .htp-box .pk { color: var(--color-lumen-pink); }
   .htp-box .gd { color: var(--tier-krillion); }
 
@@ -325,21 +358,22 @@
     background: rgba(11, 21, 38, 0.9);
     border: 2px solid var(--color-lumen-cyan);
     box-shadow: 0 0 18px rgba(77, 227, 255, 0.2), inset 0 0 24px rgba(77, 227, 255, 0.05);
-    padding: 12px 14px 10px;
+    padding: 13px 14px 10px;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
   .mode-badge-top {
     position: absolute;
-    top: -11px;
+    top: -13px;
     left: 12px;
     background: var(--color-lumen-cyan);
     color: #050a14;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    padding: 2px 8px;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    line-height: 1.15;
+    padding: 1px 9px;
     text-transform: uppercase;
   }
   .mode-tabs {
@@ -353,10 +387,11 @@
     border: 1px solid #243b61;
     color: var(--color-drift);
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    padding: 7px 4px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 0.07em;
+    padding: 6px 4px;
     cursor: pointer;
     text-transform: uppercase;
     text-align: center;
@@ -376,7 +411,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: 17px;
     color: #9ab3d6;
     gap: 8px;
   }
@@ -402,10 +437,11 @@
     border: 2px solid var(--color-lumen-cyan);
     color: var(--color-foam);
     font-family: inherit;
-    font-size: clamp(18px, 3vw, 22px);
-    font-weight: 700;
-    letter-spacing: 0.24em;
-    padding: 18px 20px;
+    font-size: clamp(24px, 5vw, 30px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: 0.18em;
+    padding: 14px 20px;
     cursor: pointer;
     text-transform: uppercase;
     box-shadow: 0 0 24px rgba(77, 227, 255, 0.3), inset 0 0 16px rgba(77, 227, 255, 0.08);
@@ -427,9 +463,9 @@
     padding-top: 2px;
   }
   .meta-dive-id {
-    font-size: 12px;
+    font-size: 17px;
     color: var(--color-drift);
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
   .meta-pills {
@@ -442,9 +478,9 @@
     border: 1px solid #1b3050;
     color: #9bb3d6;
     font-family: inherit;
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    padding: 6px 10px;
+    font-size: 16px;
+    letter-spacing: 0.09em;
+    padding: 4px 10px;
     cursor: pointer;
     text-transform: uppercase;
     transition: border-color 0.14s, color 0.14s;
@@ -476,30 +512,31 @@
   .hud-card {
     background: rgba(14, 26, 46, 0.92);
     border: 1.5px solid #213758;
-    padding: 7px 14px 8px;
+    padding: 6px 14px 7px;
     box-shadow: 0 4px 16px rgba(2, 5, 12, 0.55);
   }
   .hud-card.right { text-align: right; }
   .hud-label {
-    font-size: 11px;
+    font-size: 15px;
     color: var(--color-drift);
-    letter-spacing: 0.18em;
+    letter-spacing: 0.14em;
+    line-height: 1;
     text-transform: uppercase;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
   .hud-val-depth {
-    font-size: 24px;
-    font-weight: 700;
+    font-size: 34px;
+    font-weight: 400;
     color: var(--color-lumen-cyan);
     text-shadow: 0 0 12px rgba(77, 227, 255, 0.55);
-    line-height: 1.1;
+    line-height: 0.95;
   }
   .hud-val-score {
-    font-size: 24px;
-    font-weight: 700;
+    font-size: 34px;
+    font-weight: 400;
     color: var(--color-lumen-pink);
     text-shadow: 0 0 12px rgba(255, 93, 143, 0.55);
-    line-height: 1.1;
+    line-height: 0.95;
   }
 
   .hud-center {
@@ -520,7 +557,7 @@
     height: 11px;
     background: #12233d;
     border: 1px solid #263f66;
-    transition: background 0.25s, box-shadow 0.25s, transform 0.2s;
+    transition: background 0.25s, box-shadow 0.25s;
   }
   .ds-dot.cur {
     background: var(--color-lumen-pink);
@@ -542,11 +579,12 @@
     50% { transform: scale(1.18); }
   }
   .hud-prompt-meta {
-    font-size: 11px;
+    font-size: 16px;
     color: #9bb5d9;
     background: rgba(11, 21, 38, 0.72);
-    padding: 2px 9px;
-    letter-spacing: 0.2em;
+    padding: 2px 10px;
+    line-height: 1.1;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
   }
 
@@ -582,6 +620,7 @@
 
   /* Center Prompt Card */
   .prompt-stage {
+    position: relative;
     width: 100%;
     max-width: 520px;
     display: flex;
@@ -598,9 +637,9 @@
     background: rgba(16, 29, 51, 0.93);
     border: 2px solid rgba(77, 227, 255, 0.42);
     box-shadow: 0 0 0 3px rgba(77, 227, 255, 0.15), 0 18px 46px rgba(2, 6, 15, 0.72);
-    padding: 22px 26px 20px;
+    padding: 20px 26px 18px;
     position: relative;
-    transition: opacity 0.25s, transform 0.25s;
+    will-change: transform, opacity, filter;
   }
   .ds-card.hidden {
     display: none;
@@ -609,38 +648,94 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 17px;
+    font-weight: 400;
     color: var(--color-lumen-pink);
-    letter-spacing: 0.22em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .ds-card-pack {
     color: var(--color-lumen-cyan);
-    font-size: 11px;
-    letter-spacing: 0.14em;
+    font-size: 15px;
+    letter-spacing: 0.1em;
     opacity: 0.85;
   }
   .ds-card-question {
-    font-size: clamp(22px, 4.4vw, 31px);
-    font-weight: 700;
-    line-height: 1.24;
+    font-size: clamp(30px, 6.5vw, 42px);
+    font-weight: 400;
+    line-height: 1.06;
     color: var(--color-foam);
-    letter-spacing: 0.02em;
+    letter-spacing: 0.015em;
     margin: 0 0 12px;
   }
   .ds-card-hint {
-    font-size: 13px;
+    font-size: 18px;
     color: #93aed4;
-    margin-bottom: 10px;
-    font-style: italic;
+    margin-bottom: 8px;
   }
   .ds-card-sub {
-    font-size: 12px;
+    font-size: 17px;
     color: var(--color-drift);
-    letter-spacing: 0.16em;
+    letter-spacing: 0.1em;
     text-transform: lowercase;
+  }
+
+  /* Preview Countdown Pill (krillion.io 3-2-1 read beat before clock starts) */
+  .ds-preview-pill {
+    display: none;
+    margin-top: 16px;
+    background: rgba(11, 21, 38, 0.92);
+    border: 1.5px solid rgba(77, 227, 255, 0.45);
+    color: #8eb4dc;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    padding: 6px 18px;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(77, 227, 255, 0.18);
+    text-transform: lowercase;
+    pointer-events: auto;
+  }
+  .ds-preview-pill.active {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ds-preview-pill:hover {
+    border-color: var(--color-lumen-cyan);
+    color: var(--color-foam);
+  }
+  #preview-num {
+    color: var(--color-lumen-cyan);
+    font-size: 22px;
+    text-shadow: 0 0 10px rgba(77, 227, 255, 0.65);
+  }
+
+  /* Weighted Sinking Answer Chip */
+  .ds-chip {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    background: rgba(13, 25, 45, 0.95);
+    border: 2px solid var(--color-lumen-cyan);
+    color: var(--color-foam);
+    font-family: inherit;
+    font-size: clamp(24px, 5vw, 32px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 0 28px rgba(77, 227, 255, 0.42), inset 0 0 14px rgba(77, 227, 255, 0.14);
+    will-change: transform, opacity;
+    z-index: 25;
+  }
+  .ds-chip.active { display: inline-flex; }
+  .ds-chip .chip-arrow {
+    font-size: 0.72em;
+    color: var(--color-lumen-cyan);
   }
 
   /* Reveal / Landed View */
@@ -649,9 +744,9 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 10px;
+    gap: 8px;
     padding: 12px 16px;
-    animation: revealPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
   }
   .ds-landed.active { display: flex; }
   @keyframes revealPop {
@@ -672,49 +767,51 @@
     image-rendering: pixelated;
   }
   .landed-tier {
-    font-size: clamp(28px, 6vw, 42px);
-    font-weight: 800;
-    letter-spacing: 0.24em;
+    font-size: clamp(36px, 8.5vw, 48px);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     margin: 0;
   }
   .landed-answer {
-    font-size: clamp(19px, 3.6vw, 25px);
-    font-weight: 700;
+    font-size: clamp(24px, 5vw, 32px);
+    font-weight: 400;
+    line-height: 1.05;
     color: var(--color-foam);
     letter-spacing: 0.04em;
   }
   .landed-pts {
-    font-size: clamp(16px, 3vw, 20px);
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    font-size: clamp(20px, 4vw, 26px);
+    font-weight: 400;
+    letter-spacing: 0.08em;
   }
   .landed-flavor {
-    font-size: 14px;
+    font-size: 19px;
     color: #93add1;
-    max-width: 380px;
-    line-height: 1.4;
+    max-width: 400px;
+    line-height: 1.28;
   }
   .landed-fact {
     background: rgba(255, 209, 102, 0.12);
     border: 1px solid rgba(255, 209, 102, 0.45);
     color: #ffe8a3;
-    font-size: 13px;
+    font-size: 17px;
     padding: 8px 14px;
     max-width: 420px;
-    line-height: 1.45;
+    line-height: 1.3;
   }
   .btn-descend-next {
-    margin-top: 14px;
-    min-width: 210px;
+    margin-top: 12px;
+    min-width: 220px;
     background: rgba(13, 25, 45, 0.94);
     border: 2px solid var(--color-lumen-cyan);
     color: var(--color-foam);
     font-family: inherit;
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: 0.22em;
-    padding: 13px 26px;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    padding: 11px 28px;
     cursor: pointer;
     text-transform: uppercase;
     box-shadow: 0 0 20px rgba(77, 227, 255, 0.32);
@@ -734,6 +831,7 @@
     flex-direction: column;
     align-items: center;
     gap: 10px;
+    will-change: transform, opacity;
   }
   .ds-dock-wrap.hidden { display: none; }
 
@@ -741,24 +839,25 @@
     display: none;
     background: rgba(13, 25, 45, 0.96);
     border: 1.5px solid #2b4770;
-    padding: 9px 18px;
+    padding: 8px 18px;
     text-align: center;
     box-shadow: 0 8px 24px rgba(2, 5, 12, 0.75);
   }
   .ds-correction.active { display: block; animation: revealPop 0.18s ease; }
   .ds-correction-main {
-    font-size: 16px;
+    font-size: 21px;
+    line-height: 1.15;
     color: #9db6d9;
   }
   .ds-correction-main .corr-target {
     color: var(--color-lumen-cyan);
-    font-weight: 700;
+    font-weight: 400;
   }
   .ds-correction-sub {
-    font-size: 11px;
+    font-size: 15px;
     color: #6b84a8;
-    letter-spacing: 0.12em;
-    margin-top: 3px;
+    letter-spacing: 0.1em;
+    margin-top: 2px;
   }
 
   .ds-reject {
@@ -766,9 +865,9 @@
     background: rgba(45, 14, 28, 0.94);
     border: 1.5px solid var(--color-lumen-pink);
     color: #ff9bb8;
-    font-size: 13px;
-    letter-spacing: 0.12em;
-    padding: 7px 16px;
+    font-size: 18px;
+    letter-spacing: 0.1em;
+    padding: 6px 16px;
     text-transform: uppercase;
   }
   .ds-reject.active { display: block; animation: shakeX 0.34s ease; }
@@ -783,7 +882,7 @@
   .ds-dock {
     width: 100%;
     display: grid;
-    grid-template-columns: 56px 1fr 94px;
+    grid-template-columns: 56px 1fr 96px;
     gap: 10px;
     align-items: center;
   }
@@ -802,8 +901,9 @@
   }
   .timer-num {
     position: absolute;
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1;
     color: var(--color-lumen-cyan);
     text-shadow: 0 0 10px rgba(77, 227, 255, 0.65);
   }
@@ -820,15 +920,16 @@
   }
   .ds-input {
     width: 100%;
-    height: 48px;
+    height: 50px;
     background: rgba(11, 21, 38, 0.92);
     border: 2px solid var(--color-lumen-cyan);
     color: var(--color-foam);
     font-family: inherit;
-    font-size: 19px;
+    font-size: 26px;
+    font-weight: 400;
     padding: 0 14px;
     outline: none;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     box-shadow: 0 0 14px rgba(77, 227, 255, 0.18);
     transition: border-color 0.2s, box-shadow 0.2s;
   }
@@ -857,7 +958,7 @@
   }
 
   .btn-dive {
-    height: 48px;
+    height: 50px;
     margin-bottom: 8px;
     background: #5b2339;
     border: none;
@@ -865,9 +966,9 @@
     border-bottom: 3px solid #381221;
     color: #d79ab0;
     font-family: inherit;
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: 0.18em;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
     cursor: pointer;
     text-transform: uppercase;
     transition: background 0.14s, transform 0.1s, box-shadow 0.14s, color 0.14s;
@@ -888,9 +989,9 @@
     justify-content: space-between;
     align-items: center;
     padding: 0 4px;
-    font-size: 11px;
+    font-size: 15px;
     color: #5c7599;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
   .btn-pass-quiet {
@@ -898,9 +999,9 @@
     border: 1px solid #1f3454;
     color: #6b85ab;
     font-family: inherit;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    padding: 4px 10px;
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    padding: 3px 10px;
     cursor: pointer;
     text-transform: uppercase;
   }
@@ -929,14 +1030,22 @@
     align-items: center;
     justify-content: space-between;
   }
-  .done-mini-logo {
-    width: 120px;
-    height: auto;
+  .ds-mini-title {
+    font-family: var(--font-ui);
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: 0.1em;
+    color: #e8f1ff;
+    text-shadow:
+      -2px 2px 0 #ff5d8f,
+      2px -1px 0 rgba(77, 227, 255, 0.85),
+      0 0 14px rgba(77, 227, 255, 0.35);
   }
   .done-complete-tag {
-    font-size: 12px;
+    font-size: 17px;
     color: var(--color-drift);
-    letter-spacing: 0.18em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
   }
 
@@ -951,14 +1060,19 @@
     align-items: baseline;
     gap: 12px;
   }
-  .done-score-svg {
-    height: 52px;
-    width: auto;
+  .done-score-num {
+    font-family: var(--font-ui);
+    font-size: clamp(64px, 14vw, 84px);
+    font-weight: 400;
+    line-height: 0.84;
+    letter-spacing: 0.04em;
+    color: var(--color-foam);
+    text-shadow: 0 0 22px rgba(77, 227, 255, 0.35);
   }
   .done-depth-tag {
-    font-size: 17px;
+    font-size: 24px;
     color: var(--color-lumen-cyan);
-    font-weight: 700;
+    font-weight: 400;
     letter-spacing: 0.06em;
   }
 
@@ -973,10 +1087,10 @@
     display: block;
   }
   .bell-caption {
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 18px;
+    font-weight: 400;
     color: var(--color-lumen-cyan);
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
@@ -984,9 +1098,9 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 12px;
+    font-size: 17px;
     color: #9cb4d6;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
   .section-head .muted { color: #566e92; }
@@ -1015,14 +1129,14 @@
     gap: 10px;
     padding: 7px 6px;
     border-bottom: 1px solid rgba(36, 59, 97, 0.35);
-    font-size: 13px;
+    font-size: 17px;
     color: #5b7396;
   }
   .bearing-row.active {
     color: var(--color-foam);
     background: rgba(77, 227, 255, 0.08);
     border-bottom-color: rgba(77, 227, 255, 0.35);
-    font-weight: 700;
+    font-weight: 400;
   }
   .bearing-icon { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
 
@@ -1039,10 +1153,10 @@
     box-shadow: 0 0 22px rgba(255, 93, 143, 0.35), inset 0 2px 0 #ffa3bf;
     color: #050a14;
     font-family: inherit;
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 0.22em;
-    padding: 15px 18px;
+    font-size: 23px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    padding: 12px 18px;
     cursor: pointer;
     text-transform: uppercase;
   }
@@ -1055,10 +1169,10 @@
     box-shadow: 0 0 22px rgba(77, 227, 255, 0.35), inset 0 2px 0 #a3f2ff;
     color: #050a14;
     font-family: inherit;
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 0.22em;
-    padding: 15px 18px;
+    font-size: 23px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    padding: 12px 18px;
     cursor: pointer;
     text-transform: uppercase;
   }
@@ -1074,10 +1188,10 @@
     border: 1.5px solid #243b61;
     color: #a9c2e6;
     font-family: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    padding: 10px 6px;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    padding: 8px 6px;
     cursor: pointer;
     text-transform: uppercase;
     text-align: center;
@@ -1104,7 +1218,7 @@
     border: none;
     color: inherit;
     font-family: inherit;
-    padding: 12px 14px;
+    padding: 11px 14px;
     text-align: left;
     cursor: pointer;
     display: grid;
@@ -1113,17 +1227,17 @@
     gap: 8px;
   }
   .catch-head:hover { background: rgba(77, 227, 255, 0.05); }
-  .catch-num { font-size: 12px; color: #5c769c; }
+  .catch-num { font-size: 16px; color: #5c769c; }
   .catch-q {
     grid-column: 3 / 5;
-    font-size: 11px;
+    font-size: 15px;
     color: #7d93b8;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
-  .catch-ans { font-size: 17px; font-weight: 700; color: var(--color-foam); }
-  .catch-pts { font-size: 15px; font-weight: 800; }
+  .catch-ans { font-size: 23px; font-weight: 400; line-height: 1.05; color: var(--color-foam); }
+  .catch-pts { font-size: 21px; font-weight: 400; }
 
   .catch-body {
     display: none;
@@ -1141,15 +1255,15 @@
   .catch-krillion-title {
     display: flex;
     justify-content: space-between;
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: 400;
     color: var(--tier-krillion);
     margin-bottom: 4px;
   }
   .catch-krillion-fact {
-    font-size: 12px;
+    font-size: 17px;
     color: #b7c9e4;
-    line-height: 1.45;
+    line-height: 1.3;
   }
 
   .tier-pills {
@@ -1163,9 +1277,9 @@
     border: 1px solid #243b61;
     color: #93add1;
     font-family: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 8px;
+    font-size: 15px;
+    font-weight: 400;
+    padding: 3px 9px;
     cursor: pointer;
     letter-spacing: 0.06em;
   }
@@ -1181,8 +1295,8 @@
     border: 1px solid #243b61;
     color: var(--color-foam);
     font-family: inherit;
-    font-size: 13px;
-    padding: 8px 10px;
+    font-size: 18px;
+    padding: 7px 10px;
     outline: none;
     margin-bottom: 8px;
   }
@@ -1200,8 +1314,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 13px;
-    padding: 5px 8px;
+    font-size: 18px;
+    padding: 4px 8px;
     background: rgba(16, 29, 51, 0.55);
   }
   .catch-ans-row.mine {
@@ -1222,14 +1336,15 @@
     text-align: center;
   }
   .logbook-val {
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1;
     color: var(--color-lumen-cyan);
   }
   .logbook-lbl {
-    font-size: 10px;
+    font-size: 15px;
     color: var(--color-drift);
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     margin-top: 2px;
   }
@@ -1279,10 +1394,10 @@
     border: 1px solid #1d3252;
     color: var(--color-foam);
     font-family: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    padding: 11px 14px;
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    padding: 9px 14px;
     text-align: left;
     cursor: pointer;
     text-transform: uppercase;
@@ -1295,7 +1410,7 @@
     color: var(--color-lumen-cyan);
   }
   .drawer-link .tag {
-    font-size: 11px;
+    font-size: 15px;
     color: var(--color-lumen-pink);
   }
 
@@ -1320,9 +1435,9 @@
     padding-bottom: 10px;
   }
   .modal-title {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 0.2em;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
     color: var(--color-lumen-cyan);
     text-transform: uppercase;
   }
@@ -1331,7 +1446,7 @@
     border: 1px solid #2b456d;
     color: var(--color-drift);
     font-family: inherit;
-    font-size: 16px;
+    font-size: 21px;
     width: 30px;
     height: 30px;
     cursor: pointer;
@@ -1354,7 +1469,7 @@
     color: var(--color-foam);
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     transition: border-color 0.14s, transform 0.1s;
   }
   .pack-card:hover {
@@ -1366,15 +1481,15 @@
     background: rgba(255, 93, 143, 0.12);
   }
   .pack-card-name {
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-lumen-cyan);
   }
   .pack-card.selected .pack-card-name { color: var(--color-lumen-pink); }
-  .pack-card-meta { font-size: 11px; color: var(--color-drift); }
-  .pack-card-desc { font-size: 12px; color: #9db4d6; line-height: 1.35; }
+  .pack-card-meta { font-size: 15px; color: var(--color-drift); }
+  .pack-card-desc { font-size: 16px; color: #9db4d6; line-height: 1.25; }
 
   /* Wardrobe Grid */
   .skin-grid {
@@ -1400,8 +1515,8 @@
     background: rgba(255, 209, 102, 0.1);
   }
   .skin-preview { width: 46px; height: 46px; }
-  .skin-name { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
-  .skin-cost { font-size: 11px; color: var(--tier-krillion); letter-spacing: 0.08em; }
+  .skin-name { font-size: 18px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; }
+  .skin-cost { font-size: 15px; color: var(--tier-krillion); letter-spacing: 0.06em; }
 
   /* Settings Rows */
   .setting-row {
@@ -1412,17 +1527,17 @@
     padding: 10px 0;
     border-bottom: 1px solid #1a2d4a;
   }
-  .setting-label { font-size: 14px; font-weight: 700; color: var(--color-foam); }
-  .setting-sub { font-size: 11px; color: var(--color-drift); margin-top: 2px; }
+  .setting-label { font-size: 19px; font-weight: 400; color: var(--color-foam); }
+  .setting-sub { font-size: 15px; color: var(--color-drift); margin-top: 2px; }
   .seg-group { display: flex; gap: 4px; }
   .seg-btn {
     background: #101d33;
     border: 1px solid #243b61;
     color: var(--color-drift);
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 6px 10px;
+    font-size: 16px;
+    font-weight: 400;
+    padding: 5px 10px;
     cursor: pointer;
     text-transform: uppercase;
   }
@@ -1441,10 +1556,10 @@
     background: #0d1d36;
     border: 2px solid var(--color-lumen-cyan);
     color: var(--color-foam);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    padding: 10px 18px;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    padding: 9px 18px;
     z-index: 90;
     opacity: 0;
     pointer-events: none;
@@ -1466,9 +1581,11 @@
   @media (max-width: 560px) {
     .ds-hud { grid-template-columns: 98px 1fr 98px; gap: 6px; }
     .hud-card { padding: 6px 8px; }
-    .hud-val-depth, .hud-val-score { font-size: 19px; }
+    .hud-val-depth, .hud-val-score { font-size: 27px; }
     .ds-dock { grid-template-columns: 48px 1fr 78px; gap: 7px; }
     .timer-ring-wrap, .timer-ring-wrap svg { width: 48px; height: 48px; }
+    .ds-card-question { font-size: clamp(26px, 7vw, 34px); }
+    .ds-chip { font-size: 24px; }
     .mode-tabs { grid-template-columns: repeat(2, 1fr); }
     .pack-grid, .skin-grid { grid-template-columns: 1fr; }
     #krill-actor { left: 16%; width: 52px; height: 52px; }
@@ -1530,7 +1647,7 @@
   <div class="ds-intro">
     <div class="htp-row">
       <button class="htp-toggle" id="btn-htp">▸ HOW TO PLAY</button>
-      <span style="color:#6d88ae;font-size:11px;letter-spacing:0.12em" id="pool-counter">123 PROMPTS · 19,500+ ANSWERS</span>
+      <span style="color:#6d88ae;font-size:15px;letter-spacing:0.1em" id="pool-counter">123 PROMPTS · 19,500+ ANSWERS</span>
     </div>
     <div class="htp-box" id="htp-box">
       • ANSWER EACH PROMPT BEFORE THE TIMER RUNS OUT<br/>
@@ -1598,6 +1715,12 @@
       <div class="ds-card-hint" id="card-hint" style="display:none"></div>
       <div class="ds-card-sub">▼ rarer answers sink deeper ▼</div>
     </div>
+
+    <!-- Read Preview Countdown Pill (krillion.io 3-2-1 beat) -->
+    <button type="button" class="ds-preview-pill px-notch-sm" id="preview-pill">descending · the clock starts in <span id="preview-num">3</span></button>
+
+    <!-- Weighted Sinking Answer Chip -->
+    <div class="ds-chip px-notch-sm" id="sink-chip"><span id="sink-chip-text"></span> <span class="chip-arrow">▼</span></div>
 
     <!-- Landed / Tier Reveal Overlay -->
     <div class="ds-landed" id="landed-panel">
@@ -1707,7 +1830,7 @@
 <div class="drawer-backdrop" id="drawer">
   <div class="drawer-panel">
     <div class="drawer-head">
-      <span style="color:var(--color-lumen-cyan);font-size:17px;font-weight:700;letter-spacing:0.2em">DIVE IN</span>
+      <span style="color:var(--color-lumen-cyan);font-size:23px;font-weight:400;letter-spacing:0.16em">DIVE IN</span>
       <button class="modal-close" id="btn-close-drawer">✕</button>
     </div>
     <button class="drawer-link" data-nav="classic"><span>CLASSIC UNLIMITED</span><span class="tag">7 PROMPTS</span></button>
@@ -1718,7 +1841,7 @@
     <button class="drawer-link" data-nav="wardrobe"><span>MY KRILLION</span><span class="tag">SKINS</span></button>
     <button class="drawer-link" data-nav="settings"><span>SETTINGS</span><span class="tag">⚙</span></button>
     <button class="drawer-link" data-nav="home"><span>RETURN TO SURFACE</span><span class="tag">▲</span></button>
-    <div style="margin-top:auto;padding-top:16px;font-size:11px;color:#556f94;letter-spacing:0.1em;line-height:1.6">
+    <div style="margin-top:auto;padding-top:16px;font-size:15px;color:#556f94;letter-spacing:0.08em;line-height:1.45">
       ONE IN A KRILLION.<br/>
       UNLIMITED LOCAL EDITION.<br/>
       <span id="drawer-stats-mini"></span>
@@ -1733,7 +1856,7 @@
       <span class="modal-title">THEMED PACKS</span>
       <button class="modal-close" data-close-modal="modal-packs">✕</button>
     </div>
-    <div style="font-size:12px;color:#8fa6c9">Choose a pack to filter your unlimited dives — or dive into all 109 English prompts at once.</div>
+    <div style="font-size:17px;color:#8fa6c9">Choose a pack to filter your unlimited dives — or dive into all 109 English prompts at once.</div>
     <div class="pack-grid" id="pack-grid"></div>
   </div>
 </div>
@@ -1745,7 +1868,7 @@
       <span class="modal-title">DIVE ARCHIVE ⟲</span>
       <button class="modal-close" data-close-modal="modal-archive">✕</button>
     </div>
-    <div style="font-size:12px;color:#8fa6c9">Authentic past Krillion daily dives, playable unlimited times with full answer sheets.</div>
+    <div style="font-size:17px;color:#8fa6c9">Authentic past Krillion daily dives, playable unlimited times with full answer sheets.</div>
     <div class="pack-grid" id="archive-grid"></div>
   </div>
 </div>
@@ -1757,9 +1880,9 @@
       <span class="modal-title">KRILL WARDROBE</span>
       <button class="modal-close" data-close-modal="modal-wardrobe">✕</button>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9cb4d6">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:18px;color:#9cb4d6">
       <span>Every meter dived earns 1 Depth Token.</span>
-      <span style="color:var(--tier-krillion);font-weight:700">◆ <span id="wardrobe-tokens">0</span></span>
+      <span style="color:var(--tier-krillion);font-weight:400">◆ <span id="wardrobe-tokens">0</span></span>
     </div>
     <div class="skin-grid" id="skin-grid"></div>
   </div>
@@ -1780,6 +1903,16 @@
       <div class="seg-group" id="set-timer-group">
         <button class="seg-btn" data-val="25">25s</button>
         <button class="seg-btn" data-val="15">15s</button>
+        <button class="seg-btn" data-val="0">OFF</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">READ PREVIEW</div>
+        <div class="setting-sub">3-second preview pause before the clock starts</div>
+      </div>
+      <div class="seg-group" id="set-preview-group">
+        <button class="seg-btn" data-val="1">3s</button>
         <button class="seg-btn" data-val="0">OFF</button>
       </div>
     </div>
@@ -1830,67 +1963,14 @@
 // ===================== DATA INJECTION =====================
 const PROMPTS = /*__PROMPTS_JSON__*/[];
 
-// ===================== PIXEL FONT & SPRITE ENGINE =====================
-const PIXEL_FONT = {
-  'K': ['10001','10010','10100','11000','10100','10010','10001'],
-  'R': ['11110','10001','10001','11110','10100','10010','10001'],
-  'I': ['11111','00100','00100','00100','00100','00100','11111'],
-  'L': ['10000','10000','10000','10000','10000','10000','11111'],
-  'O': ['01110','10001','10001','10001','10001','10001','01110'],
-  'N': ['10001','11001','10101','10011','10001','10001','10001'],
-  '0': ['01110','10001','10011','10101','11001','10001','01110'],
-  '1': ['00100','01100','00100','00100','00100','00100','01110'],
-  '2': ['01110','10001','00001','00110','01000','10000','11111'],
-  '3': ['11110','00001','00001','01110','00001','00001','11110'],
-  '4': ['00010','00110','01010','10010','11111','00010','00010'],
-  '5': ['11111','10000','11110','00001','00001','10001','01110'],
-  '6': ['01110','10000','11110','10001','10001','10001','01110'],
-  '7': ['11111','00001','00010','00100','01000','01000','01000'],
-  '8': ['01110','10001','10001','01110','10001','10001','01110'],
-  '9': ['01110','10001','10001','01111','00001','00010','01100'],
-  ',': ['00000','00000','00000','00000','00000','00100','01000'],
-  ' ': ['000','000','000','000','000','000','000']
-};
-
-function renderPixelLogoSVG(text, opts = {}) {
-  const px = opts.px || 8;
-  const gap = opts.gap || 2;
-  const chromatic = opts.chromatic !== false;
-  const fill = opts.fill || '#e8f1ff';
-  const chars = String(text).toUpperCase().split('');
-  let totalCols = 0;
-  chars.forEach((ch, idx) => {
-    const g = PIXEL_FONT[ch] || PIXEL_FONT[' '];
-    totalCols += g[0].length + (idx < chars.length - 1 ? gap : 0);
-  });
-  const pad = chromatic ? px : 2;
-  const w = totalCols * px + pad * 2;
-  const h = 7 * px + pad * 2;
-
-  function rectsFor(dx, dy, color, opacity = 1) {
-    let xOff = pad;
-    let out = `<g fill="${color}" opacity="${opacity}">`;
-    chars.forEach((ch) => {
-      const g = PIXEL_FONT[ch] || PIXEL_FONT[' '];
-      for (let r = 0; r < g.length; r++) {
-        for (let c = 0; c < g[r].length; c++) {
-          if (g[r][c] === '1') {
-            out += `<rect x="${xOff + c * px + dx}" y="${pad + r * px + dy}" width="${px}" height="${px}"/>`;
-          }
-        }
-      }
-      xOff += (g[0].length + gap) * px;
-    });
-    return out + '</g>';
-  }
-
-  let layers = '';
-  if (chromatic) {
-    layers += rectsFor(-Math.round(px * 0.45), Math.round(px * 0.35), '#ff5d8f', 0.95);
-    layers += rectsFor(Math.round(px * 0.45), -Math.round(px * 0.3), '#4de3ff', 0.9);
-  }
-  layers += rectsFor(0, 0, fill, 1);
-  return `<svg class="${opts.cls || ''}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${layers}</svg>`;
+// ===================== VT323 CHROMATIC TITLE RENDERER =====================
+function renderHeroTitleHTML(text = 'KRILLION', cls = 'ds-title') {
+  const safe = String(text || '');
+  const chars = safe.split('').map((ch, idx) => {
+    const htmlCh = ch === ' ' ? '&nbsp;' : ch.replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+    return `<span class="ds-title-ch" style="--ch-idx:${idx}">${htmlCh}</span>`;
+  }).join('');
+  return `<h1 class="${cls}" aria-label="${safe.replace(/"/g, '&quot;')}">${chars}</h1>`;
 }
 
 const KRILL_SKINS = [
@@ -2091,6 +2171,10 @@ const SFX = {
   },
   click() { this.tone(640, 0.055, 'square', 0.035); },
   tick(hot) { this.tone(hot ? 880 : 520, 0.04, 'triangle', hot ? 0.055 : 0.025); },
+  previewTick(n) {
+    const freq = n === 1 ? 680 : n === 2 ? 540 : 440;
+    this.tone(freq, 0.06, 'triangle', 0.035);
+  },
   reject() {
     this.tone(180, 0.11, 'sawtooth', 0.06, 0);
     this.tone(145, 0.13, 'sawtooth', 0.06, 0.09);
@@ -2099,30 +2183,41 @@ const SFX = {
     this.tone(520, 0.08, 'triangle', 0.05, 0);
     this.tone(660, 0.1, 'triangle', 0.05, 0.07);
   },
-  dive(pts) {
+  plunge(pts) {
     if (!this.enabled) return;
-    // Bubble sweep down
     for (let i = 0; i < 4; i++) {
-      this.tone(320 + i * 70 + Math.random() * 60, 0.08, 'sine', 0.045, i * 0.06);
+      this.tone(300 + i * 55 + Math.random() * 40, 0.075, 'sine', 0.04, i * 0.055);
     }
-    const baseDelay = 0.28;
+    if (pts <= 0) {
+      this.tone(175, 0.22, 'sawtooth', 0.045, 0.04);
+    }
+  },
+  crossTier(idx = 0) {
+    this.tone(330 + idx * 65, 0.09, 'triangle', 0.045);
+  },
+  reveal(pts) {
+    if (!this.enabled) return;
     if (pts >= 100) {
-      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 0.35, 'triangle', 0.08, baseDelay + i * 0.075));
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 0.36, 'triangle', 0.085, i * 0.075));
     } else if (pts >= 85) {
-      [392, 523.25, 659.25, 987.77].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.075, baseDelay + i * 0.08));
+      [392, 523.25, 659.25, 987.77].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.078, i * 0.08));
     } else if (pts >= 60) {
-      [349.23, 440, 587.33].forEach((f, i) => this.tone(f, 0.26, 'triangle', 0.07, baseDelay + i * 0.08));
+      [349.23, 440, 587.33].forEach((f, i) => this.tone(f, 0.28, 'triangle', 0.072, i * 0.08));
     } else if (pts >= 30) {
-      [329.63, 440].forEach((f, i) => this.tone(f, 0.22, 'sine', 0.065, baseDelay + i * 0.09));
+      [329.63, 440].forEach((f, i) => this.tone(f, 0.24, 'sine', 0.065, i * 0.09));
     } else if (pts >= 15) {
-      this.tone(311, 0.14, 'square', 0.04, baseDelay);
-      this.tone(277, 0.22, 'square', 0.04, baseDelay + 0.12);
+      this.tone(311, 0.14, 'square', 0.04, 0);
+      this.tone(277, 0.22, 'square', 0.04, 0.12);
     } else if (pts >= 10) {
-      this.tone(261.63, 0.2, 'sine', 0.055, baseDelay);
+      this.tone(261.63, 0.22, 'sine', 0.055, 0);
     } else {
-      this.tone(175, 0.26, 'sawtooth', 0.05, 0.04);
-      this.tone(130, 0.32, 'sawtooth', 0.05, 0.18);
+      this.tone(170, 0.26, 'sawtooth', 0.05, 0);
+      this.tone(125, 0.32, 'sawtooth', 0.05, 0.14);
     }
+  },
+  dive(pts) {
+    this.plunge(pts);
+    if (pts > 0) setTimeout(() => this.reveal(pts), 280);
   }
 };
 
@@ -2135,9 +2230,12 @@ const Ocean = {
   dpr: 1,
   depth: 0,
   targetDepth: 0,
+  waterlineRatio: 0.51,
   isDiving: false,
+  onCrossTier: null,
   t: 0,
   fish: [],
+  kelp: [],
   snow: [],
   clouds: [],
   bursts: [],
@@ -2170,6 +2268,15 @@ const Ocean = {
         depth: 45 + Math.random() * 520,
         speed: (0.25 + Math.random() * 0.55) * (Math.random() < 0.5 ? 1 : -1),
         size: 6 + Math.random() * 8
+      });
+    }
+    for (let i = 0; i < 12; i++) {
+      const leftSide = i % 2 === 0;
+      this.kelp.push({
+        xFrac: leftSide ? (0.04 + Math.random() * 0.14) : (0.80 + Math.random() * 0.13),
+        depth: 90 + Math.random() * 390,
+        segs: 6 + Math.floor(Math.random() * 6),
+        ph: Math.random() * Math.PI * 2
       });
     }
     for (let i = 0; i < 95; i++) {
@@ -2209,16 +2316,31 @@ const Ocean = {
   },
   spawnDiveBubble() {
     const krill = document.getElementById('krill-actor');
-    if (!krill) return;
-    const rect = krill.getBoundingClientRect();
-    this.bubbles.push({
-      x: rect.left + rect.width * 0.5 + (Math.random() - 0.5) * 18,
-      y: rect.top + rect.height * 0.35 + (Math.random() - 0.5) * 10,
-      vy: -(2.4 + Math.random() * 3.4),
-      vx: (Math.random() - 0.5) * 1.1,
-      r: 2 + Math.random() * 3.5,
-      life: 1
-    });
+    if (krill) {
+      const rect = krill.getBoundingClientRect();
+      this.bubbles.push({
+        x: rect.left + rect.width * 0.5 + (Math.random() - 0.5) * 18,
+        y: rect.top + rect.height * 0.35 + (Math.random() - 0.5) * 10,
+        vy: -(2.4 + Math.random() * 3.4),
+        vx: (Math.random() - 0.5) * 1.1,
+        r: 2.5 + Math.random() * 3.5,
+        life: 1
+      });
+    }
+    const chip = document.getElementById('sink-chip');
+    if (chip && chip.classList.contains('active')) {
+      const cr = chip.getBoundingClientRect();
+      if (cr.width > 0) {
+        this.bubbles.push({
+          x: cr.left + Math.random() * cr.width,
+          y: cr.top + cr.height * 0.25,
+          vy: -(2.8 + Math.random() * 3.2),
+          vx: (Math.random() - 0.5) * 1.4,
+          r: 3 + Math.random() * 3.5,
+          life: 1
+        });
+      }
+    }
   },
   setTierLines(baseDepth) {
     const defs = [
@@ -2229,20 +2351,20 @@ const Ocean = {
       { off: 850, label: 'DEEP CUT · 85', color: '#9d7bff' },
       { off: 1000, label: 'ONE IN A KRILLION · 100', color: '#ffd166' }
     ];
-    this.tierLines = defs.map(x => ({ depth: baseDepth + x.off, label: x.label, color: x.color, crossed: false, flash: 0 }));
+    this.tierLines = defs.map((x, idx) => ({ idx, depth: baseDepth + x.off, label: x.label, color: x.color, crossed: false, flash: 0 }));
   },
   clearTierLines() {
     this.tierLines = [];
+    this.onCrossTier = null;
   },
   // Pixels per meter of depth on screen
   pxPerMeter() { return 1.85; },
   waterlineY() {
-    const baseRatio = document.body.classList.contains('playing') ? 0.24 : 0.51;
-    return this.h * baseRatio - this.depth * this.pxPerMeter();
+    return this.h * this.waterlineRatio - this.depth * this.pxPerMeter();
   },
   loop() {
     this.t += 0.016;
-    if (this.isDiving && Math.random() < 0.72) {
+    if (this.isDiving && Math.random() < 0.78) {
       this.spawnDiveBubble();
     }
     this.draw();
@@ -2369,8 +2491,22 @@ const Ocean = {
       ctx.restore();
     }
 
-    // 4. Silhouetted Pixel Fish
+    // 4. Silhouetted Pixel Fish & Swaying Pixel Kelp
     const ppm = this.pxPerMeter();
+    if (d < 620) {
+      this.kelp.forEach(k => {
+        const baseY = wl + k.depth * ppm;
+        if (baseY > wl + 20 && baseY < h + 140) {
+          const baseX = Math.round(k.xFrac * w);
+          for (let s = 0; s < k.segs; s++) {
+            const sway = Math.sin(this.t * 1.45 + k.ph + s * 0.45) * (s * 1.4);
+            ctx.fillStyle = s === k.segs - 1 ? 'rgba(22, 66, 88, 0.55)' : 'rgba(8, 28, 46, 0.65)';
+            ctx.fillRect(Math.round(baseX + sway), Math.round(baseY - s * 11), 6, 10);
+          }
+        }
+      });
+    }
+
     ctx.fillStyle = 'rgba(4, 10, 22, 0.65)';
     this.fish.forEach(f => {
       f.x += f.speed;
@@ -2436,7 +2572,17 @@ const Ocean = {
       }
     }
 
-    // 7. Marine Snow / Bioluminescent Particles
+    // 7. Marine Snow / Bioluminescent Particles & Descent Chip Spotlight
+    if (this.isDiving) {
+      const spX = w * 0.5, spY = h * 0.48;
+      const spG = ctx.createRadialGradient(spX, spY, 12, spX, spY, 210);
+      spG.addColorStop(0, 'rgba(77, 227, 255, 0.14)');
+      spG.addColorStop(0.55, 'rgba(77, 227, 255, 0.04)');
+      spG.addColorStop(1, 'rgba(77, 227, 255, 0)');
+      ctx.fillStyle = spG;
+      ctx.fillRect(spX - 210, spY - 210, 420, 420);
+    }
+
     this.snow.forEach(p => {
       const px = p.x * w;
       const py = ((p.y * h - d * ppm * 0.35 - this.t * p.vy * 40) % h + h) % h;
@@ -2448,32 +2594,33 @@ const Ocean = {
     });
     ctx.globalAlpha = 1;
 
-    // 7b. Active Flashing Tier Threshold Lines during descent!
+    // 7b. Active Flashing Right-Aligned Tier Threshold Lines during descent
     if (this.tierLines.length) {
-      const krillScreenY = h * 0.54;
-      ctx.font = '700 12px "Courier New", monospace';
-      ctx.textAlign = 'center';
+      const anchorY = h * 0.50;
+      ctx.font = '18px VT323, ui-monospace, monospace';
+      ctx.textAlign = 'right';
       this.tierLines.forEach(tl => {
-        const ly = krillScreenY + (tl.depth - d) * ppm;
+        const ly = anchorY + (tl.depth - d) * ppm;
         if (!tl.crossed && d >= tl.depth - 8) {
           tl.crossed = true;
           tl.flash = 1;
-          SFX.tone(360 + (tl.depth % 500) * 0.7, 0.09, 'triangle', 0.045);
+          SFX.crossTier(tl.idx);
+          if (this.onCrossTier) this.onCrossTier(tl);
         }
-        if (tl.flash > 0) tl.flash = Math.max(0, tl.flash - 0.032);
+        if (tl.flash > 0) tl.flash = Math.max(0, tl.flash - 0.028);
         if (ly > 40 && ly < h - 30) {
           ctx.save();
-          ctx.strokeStyle = tl.crossed ? tl.color : 'rgba(125, 147, 184, 0.32)';
-          ctx.globalAlpha = tl.crossed ? (0.45 + tl.flash * 0.55) : 0.42;
+          ctx.strokeStyle = tl.crossed ? tl.color : 'rgba(125, 147, 184, 0.34)';
+          ctx.globalAlpha = tl.crossed ? (0.52 + tl.flash * 0.48) : 0.44;
           ctx.lineWidth = tl.crossed ? (1.5 + tl.flash * 2) : 1;
           ctx.setLineDash([7, 7]);
           ctx.beginPath();
-          ctx.moveTo(w * 0.12, ly);
-          ctx.lineTo(w * 0.88, ly);
+          ctx.moveTo(w * 0.08, ly);
+          ctx.lineTo(w * 0.90, ly);
           ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = tl.crossed ? tl.color : 'rgba(143, 163, 196, 0.6)';
-          ctx.fillText(tl.label, w * 0.5, ly - 6);
+          ctx.fillStyle = tl.crossed ? tl.color : 'rgba(162, 184, 214, 0.72)';
+          ctx.fillText(tl.label, w * 0.89, ly - 8);
           ctx.restore();
         }
       });
@@ -2482,31 +2629,33 @@ const Ocean = {
     // 7c. Diving Bubble Trail
     for (let i = this.bubbles.length - 1; i >= 0; i--) {
       const b = this.bubbles[i];
-      b.x += b.vx + Math.sin(this.t * 8 + i) * 0.3;
+      b.x += b.vx + Math.sin(this.t * 8 + i) * 0.35;
       b.y += b.vy;
-      b.life -= 0.022;
+      b.life -= 0.02;
       if (b.life <= 0) {
         this.bubbles.splice(i, 1);
       } else {
-        ctx.strokeStyle = `rgba(180, 238, 255, ${b.life * 0.75})`;
-        ctx.lineWidth = 1.2;
-        ctx.strokeRect(Math.round(b.x), Math.round(b.y), b.r, b.r);
+        const sz = Math.max(3, Math.round(b.r * 1.4));
+        ctx.strokeStyle = `rgba(180, 238, 255, ${b.life * 0.78})`;
+        ctx.lineWidth = 1.25;
+        ctx.strokeRect(Math.round(b.x), Math.round(b.y), sz, sz);
       }
     }
 
-    // 8. Ambient Ocean Depth Milestones
-    ctx.font = '700 12px "Courier New", monospace';
-    ctx.textAlign = 'center';
-    this.milestones.forEach(m => {
+    // 8. Ambient Ocean Depth Milestones (staggered subtle abyss notes)
+    ctx.font = '16px VT323, ui-monospace, monospace';
+    this.milestones.forEach((m, idx) => {
       const my = wl + m.d * ppm;
       if (my > 55 && my < h - 55) {
-        ctx.fillStyle = 'rgba(125, 147, 184, 0.32)';
-        ctx.fillText('· ' + m.text + ' ·', w * 0.5, my);
-        ctx.strokeStyle = 'rgba(125, 147, 184, 0.14)';
+        ctx.fillStyle = 'rgba(125, 147, 184, 0.34)';
+        const leftAlign = idx % 2 === 0;
+        ctx.textAlign = leftAlign ? 'left' : 'right';
+        ctx.fillText('· ' + m.text, leftAlign ? w * 0.06 : w * 0.88, my);
+        ctx.strokeStyle = 'rgba(125, 147, 184, 0.12)';
         ctx.setLineDash([4, 6]);
         ctx.beginPath();
-        ctx.moveTo(w * 0.15, my + 8);
-        ctx.lineTo(w * 0.85, my + 8);
+        ctx.moveTo(w * 0.06, my + 8);
+        ctx.lineTo(w * 0.90, my + 8);
         ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -2526,7 +2675,7 @@ const Ocean = {
 
     const startM = Math.max(0, Math.floor((0 - wl) / ppm / 20) * 20);
     const endM = Math.ceil((h - wl) / ppm / 20) * 20;
-    ctx.font = '700 11px "Courier New", monospace';
+    ctx.font = '16px VT323, ui-monospace, monospace';
     ctx.textAlign = 'right';
     for (let m = startM; m <= endM; m += 20) {
       const ty = wl + m * ppm;
@@ -2553,9 +2702,9 @@ const Ocean = {
       ctx.lineTo(rx + 10, youClampedY + 5);
       ctx.closePath();
       ctx.fill();
-      ctx.font = '700 11px "Courier New", monospace';
+      ctx.font = '17px VT323, ui-monospace, monospace';
       ctx.textAlign = 'right';
-      ctx.fillText('YOU', rx - 18, youClampedY + 4);
+      ctx.fillText('YOU', rx - 18, youClampedY + 5);
     }
 
     // 10. Expanding Shockwave Rings & Pixel Particle Bursts
@@ -2600,42 +2749,162 @@ const Ocean = {
 const Anim = {
   activeTl: null,
   logoFloat: null,
+  letterFloat: null,
+  previewTl: null,
+  chipSway: null,
+  beginCall: null,
 
   killActive() {
     if (this.activeTl) { this.activeTl.kill(); this.activeTl = null; }
+    if (this.previewTl) { this.previewTl.kill(); this.previewTl = null; }
+    if (this.chipSway) { this.chipSway.kill(); this.chipSway = null; }
+    if (this.beginCall) { this.beginCall.kill(); this.beginCall = null; }
+    Ocean.onCrossTier = null;
   },
 
   enterStart() {
     if (typeof gsap === 'undefined') return;
     this.killActive();
-    gsap.killTweensOf(['#hero-logo-mount', '#hero-sub-text', '#hero-tagline', '.ds-intro > *', '#krill-actor']);
+    if (this.logoFloat) { this.logoFloat.kill(); this.logoFloat = null; }
+    if (this.letterFloat) { this.letterFloat.kill(); this.letterFloat = null; }
+    const chars = document.querySelectorAll('#hero-logo-mount .ds-title-ch');
+    gsap.killTweensOf(['#hero-logo-mount', chars, '#hero-sub-text', '#hero-tagline', '.ds-intro > *', '#krill-actor']);
+    gsap.set('#krill-actor', { rotation: 0, scale: 1 });
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.fromTo('#hero-logo-mount', { y: -26, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.5)' })
-      .fromTo('#hero-sub-text', { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, '-=0.3')
-      .fromTo('#hero-tagline', { y: -8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32 }, '-=0.22')
-      .fromTo('.ds-intro > *', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, stagger: 0.065 }, '-=0.24');
+    if (chars.length) {
+      tl.fromTo(chars, { y: -34, opacity: 0, scale: 1.08 }, { y: 0, opacity: 1, scale: 1, duration: 0.62, stagger: 0.045, ease: 'back.out(1.6)' });
+    } else {
+      tl.fromTo('#hero-logo-mount', { y: -26, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.58, ease: 'back.out(1.5)' });
+    }
+    tl.fromTo('#hero-sub-text', { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42 }, '-=0.35')
+      .fromTo('#hero-tagline', { y: -10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.36 }, '-=0.25')
+      .fromTo('.ds-intro > *', { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.075 }, '-=0.26');
     this.activeTl = tl;
 
-    if (this.logoFloat) this.logoFloat.kill();
-    this.logoFloat = gsap.to('#hero-logo-mount', { y: -5, duration: 2.4, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 0.6 });
+    if (chars.length) {
+      this.letterFloat = gsap.to(chars, {
+        y: (i) => (i % 2 === 0 ? -4 : 4),
+        duration: 1.9,
+        repeat: -1,
+        yoyo: true,
+        stagger: { each: 0.14, from: 'start' },
+        ease: 'sine.inOut',
+        delay: 0.7
+      });
+    }
   },
 
-  enterPlayHUD() {
-    if (typeof gsap === 'undefined') return;
-    gsap.fromTo('.ds-hud .hud-card', { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.08, ease: 'back.out(1.4)' });
-    gsap.fromTo('.hud-center', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, ease: 'power2.out' });
-  },
-
-  enterPrompt() {
-    if (typeof gsap === 'undefined') return;
+  beginDescent(onReadyCallback) {
+    const krill = document.getElementById('krill-actor');
+    const cards = document.querySelectorAll('.ds-hud .hud-card');
+    const center = document.querySelector('.hud-center');
+    if (typeof gsap === 'undefined') {
+      Ocean.waterlineRatio = 0.24;
+      if (onReadyCallback) onReadyCallback();
+      return;
+    }
     this.killActive();
+    gsap.killTweensOf([Ocean, krill, cards, center]);
+    gsap.set(krill, { rotation: 0, scale: 1 });
+
+    const targetLeft = Math.round(Math.max(36, Math.min(240, window.innerWidth * 0.19)));
+    // Surface-to-submerged transition runs independently so enterPromptWithPreview doesn't cut it short
+    gsap.to(Ocean, { waterlineRatio: 0.24, duration: 0.86, ease: 'power3.inOut' });
+    gsap.to(krill, {
+      top: '54%',
+      left: targetLeft,
+      opacity: 1,
+      duration: 0.82,
+      ease: 'power3.out',
+      onComplete: () => { krill.style.left = 'clamp(36px, 19vw, 240px)'; }
+    });
+    gsap.fromTo(cards, { y: -26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.48, stagger: 0.09, ease: 'back.out(1.4)', delay: 0.12 });
+    gsap.fromTo(center, { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: 'power2.out', delay: 0.18 });
+    this.beginCall = gsap.delayedCall(0.36, () => {
+      this.beginCall = null;
+      if (onReadyCallback) onReadyCallback();
+    });
+  },
+
+  enterPromptWithPreview(usePreview, onPreviewTick, onClockStart) {
     const card = document.getElementById('prompt-card');
     const dock = document.getElementById('dock-wrap');
-    gsap.killTweensOf([card, dock]);
+    const pill = document.getElementById('preview-pill');
+    const pNum = document.getElementById('preview-num');
+    const chip = document.getElementById('sink-chip');
+    chip.classList.remove('active');
+
+    if (typeof gsap === 'undefined') {
+      pill.classList.remove('active');
+      dock.classList.remove('hidden');
+      if (onClockStart) onClockStart();
+      return;
+    }
+
+    this.killActive();
+    gsap.killTweensOf([card, dock, pill]);
+    gsap.set(card, { clearProps: 'transform,opacity,filter' });
+    gsap.set(dock, { clearProps: 'transform,opacity' });
+    gsap.set(pill, { clearProps: 'transform,opacity' });
+
+    if (!usePreview) {
+      pill.classList.remove('active');
+      dock.classList.remove('hidden');
+      const tl = gsap.timeline();
+      tl.fromTo(card, { y: -30, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.62, ease: 'back.out(1.35)' })
+        .fromTo(dock, { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, '-=0.34')
+        .add(() => { if (onClockStart) onClockStart(); });
+      this.activeTl = tl;
+      return;
+    }
+
+    dock.classList.add('hidden');
+    pill.classList.add('active');
+    pNum.textContent = '3';
+    gsap.set(card, { y: -36, opacity: 0, scale: 0.94 });
+    gsap.set(pill, { y: 12, opacity: 0 });
+
     const tl = gsap.timeline();
-    tl.fromTo(card, { y: -28, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 0.42, ease: 'back.out(1.35)' })
-      .fromTo(dock, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.36, ease: 'power3.out' }, '-=0.28');
+    tl.to({}, { duration: 0.34 })
+      .to(card, { y: 0, opacity: 1, scale: 1, duration: 0.72, ease: 'back.out(1.35)' })
+      .to(pill, { y: 0, opacity: 1, duration: 0.34, ease: 'power2.out' }, '-=0.35')
+      .add(() => { if (onPreviewTick) onPreviewTick(3); }, '-=0.05')
+      .add(() => {
+        pNum.textContent = '2';
+        gsap.fromTo(pNum, { scale: 1.45, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(2)' });
+        if (onPreviewTick) onPreviewTick(2);
+      }, '+=0.9')
+      .add(() => {
+        pNum.textContent = '1';
+        gsap.fromTo(pNum, { scale: 1.45, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(2)' });
+        if (onPreviewTick) onPreviewTick(1);
+      }, '+=0.9')
+      .to(pill, { y: -8, opacity: 0, duration: 0.25, ease: 'power2.in' }, '+=0.85')
+      .add(() => {
+        pill.classList.remove('active');
+        gsap.set(pill, { clearProps: 'transform,opacity' });
+        dock.classList.remove('hidden');
+        if (onClockStart) onClockStart();
+      })
+      .fromTo(dock, { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.46, ease: 'power3.out' });
+
+    this.previewTl = tl;
     this.activeTl = tl;
+  },
+
+  skipPreview(onClockStart) {
+    if (this.previewTl) { this.previewTl.kill(); this.previewTl = null; }
+    this.activeTl = null;
+    const card = document.getElementById('prompt-card');
+    const dock = document.getElementById('dock-wrap');
+    const pill = document.getElementById('preview-pill');
+    gsap.killTweensOf([card, dock, pill]);
+    pill.classList.remove('active');
+    gsap.set(pill, { clearProps: 'transform,opacity' });
+    gsap.to(card, { y: 0, opacity: 1, scale: 1, duration: 0.24, ease: 'power2.out' });
+    dock.classList.remove('hidden');
+    gsap.fromTo(dock, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32, ease: 'power3.out' });
+    if (onClockStart) onClockStart();
   },
 
   shakeReject() {
@@ -2654,7 +2923,7 @@ const Anim = {
     gsap.fromTo(pill, { y: 12, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(1.9)' });
   },
 
-  playDescent(oldDepth, newDepth, oldScore, newScore, tierKey, onLandedCallback) {
+  playWeightedDescent(oldDepth, newDepth, oldScore, newScore, tierKey, rawAnswerDisplay, onLandedCallback) {
     if (typeof gsap === 'undefined') {
       Ocean.depth = newDepth;
       onLandedCallback();
@@ -2663,72 +2932,133 @@ const Anim = {
     this.killActive();
     const t = TIERS[tierKey] || TIERS.miss;
     const sinkMeters = newDepth - oldDepth;
-    const diveDur = sinkMeters <= 0 ? 0.22 : (0.55 + Math.min(1.05, sinkMeters / 950));
+    const pts = t.pts;
+    const diveDur = sinkMeters <= 0 ? 0.32 : (
+      pts >= 100 ? 4.45 :
+      pts >= 85  ? 3.85 :
+      pts >= 60  ? 3.15 :
+      pts >= 30  ? 2.35 :
+      pts >= 15  ? 1.65 : 1.35
+    );
     const card = document.getElementById('prompt-card');
     const dock = document.getElementById('dock-wrap');
+    const pill = document.getElementById('preview-pill');
+    const chip = document.getElementById('sink-chip');
+    const chipText = document.getElementById('sink-chip-text');
     const krill = document.getElementById('krill-actor');
     const depthEl = document.getElementById('hud-depth');
     const scoreEl = document.getElementById('hud-score');
     const counters = { d: oldDepth, s: oldScore };
 
-    if (sinkMeters > 0) {
-      Ocean.setTierLines(oldDepth);
-      Ocean.isDiving = true;
-    }
+    pill.classList.remove('active');
+    gsap.set(chip, { clearProps: 'transform,opacity,borderColor,boxShadow' });
+    chip.style.borderColor = '#4de3ff';
+    chip.style.boxShadow = '0 0 28px rgba(77, 227, 255, 0.42), inset 0 0 14px rgba(77, 227, 255, 0.14)';
 
     const tl = gsap.timeline({
       onComplete: () => {
         Ocean.isDiving = false;
-        setTimeout(() => Ocean.clearTierLines(), 450);
+        Ocean.onCrossTier = null;
       }
     });
 
-    // 1. Retract prompt card & dock
-    tl.to(card, { y: -22, opacity: 0, scale: 0.96, duration: 0.22, ease: 'power2.in' }, 0)
-      .to(dock, { y: 24, opacity: 0, duration: 0.22, ease: 'power2.in' }, 0)
+    // 1. Retract dock cleanly and drift/blur question card upward
+    tl.to(dock, { y: 28, opacity: 0, duration: 0.28, ease: 'power2.in' }, 0)
+      .to(card, { y: -42, opacity: 0, scale: 0.96, filter: 'blur(4px)', duration: 0.34, ease: 'power2.in' }, 0.04)
       .add(() => {
         card.classList.add('hidden');
         dock.classList.add('hidden');
-        gsap.set([card, dock], { clearProps: 'transform,opacity' });
+        gsap.set([card, dock], { clearProps: 'transform,opacity,filter' });
       });
 
-    // 2. Plunge Ocean camera + Krill nose-down + rolling HUD counters
     if (sinkMeters > 0) {
-      tl.to(krill, { rotation: 68, scale: 1.08, duration: 0.22, ease: 'power2.out' }, 0.14)
-        .to(Ocean, { depth: newDepth, duration: diveDur, ease: 'power2.inOut' }, 0.16)
-        .to(counters, {
-          d: newDepth,
-          s: newScore,
-          duration: diveDur,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            depthEl.textContent = `${Math.round(counters.d).toLocaleString()}m`;
-            scoreEl.textContent = String(Math.round(counters.s));
-          }
-        }, 0.16)
-        .to(krill, { rotation: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' }, `>-0.08`);
+      // 2. Pop weighted answer chip ("ANSWER" ▼) + start pendulum sway + tier flash tinting
+      tl.add(() => {
+        Ocean.setTierLines(oldDepth);
+        Ocean.isDiving = true;
+        Ocean.onCrossTier = (line) => {
+          gsap.to(chip, {
+            borderColor: line.color,
+            boxShadow: `0 0 32px ${line.color}88, inset 0 0 14px ${line.color}28`,
+            duration: 0.22
+          });
+        };
+        chipText.textContent = rawAnswerDisplay ? `“${rawAnswerDisplay}”` : 'DESCENDING';
+        chip.classList.add('active');
+        this.chipSway = gsap.fromTo(chip, { x: -16, rotation: -4.5 }, {
+          x: 16,
+          rotation: 4.5,
+          duration: 0.44,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut'
+        });
+      }, 0.24)
+      .fromTo(chip, { y: -26, scale: 0.72, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.38, ease: 'back.out(1.7)' }, 0.24)
+      // 3. Weighted Ocean & DEPTH descent (SCORE remains frozen at oldScore until landing!)
+      .to(krill, { rotation: 68, scale: 1.08, duration: 0.3, ease: 'power2.out' }, 0.3)
+      .to(Ocean, { depth: newDepth, duration: diveDur, ease: 'power2.inOut' }, 0.34)
+      .to(counters, {
+        d: newDepth,
+        duration: diveDur,
+        ease: 'power2.inOut',
+        onUpdate: () => {
+          depthEl.textContent = `${Math.round(counters.d).toLocaleString()}m`;
+        }
+      }, 0.34)
+      // 4. Damp chip sway flat & level krill for suspense hold beat at bottom depth
+      .add(() => {
+        if (this.chipSway) { this.chipSway.kill(); this.chipSway = null; }
+        gsap.to(chip, { x: 0, rotation: 0, borderColor: t.color, boxShadow: `0 0 34px ${t.color}99`, duration: 0.26, ease: 'power2.out' });
+      }, `>-0.18`)
+      .to(krill, { rotation: 0, scale: 1, duration: 0.32, ease: 'back.out(1.8)' }, `<`)
+      .to({}, { duration: 0.42 })
+      .to(chip, { scale: 1.12, opacity: 0, y: -10, duration: 0.2, ease: 'power2.in' });
+    } else {
+      tl.to({}, { duration: 0.16 });
     }
 
-    // 3. Landing impact & choreographed tier reveal
+    // 5. Landing impact, HUD score slam, krill celebration & heavy elastic reveal
     tl.add(() => {
       Ocean.isDiving = false;
+      Ocean.onCrossTier = null;
+      if (this.chipSway) { this.chipSway.kill(); this.chipSway = null; }
+      chip.classList.remove('active');
+      gsap.set(chip, { clearProps: 'transform,opacity,borderColor,boxShadow' });
+
+      SFX.reveal(pts);
       onLandedCallback();
-      if (t.pts >= 30) {
-        Ocean.spawnBurst(t.color, t.pts >= 85 ? 48 : 28, t.pts >= 60);
+
+      if (pts >= 30) {
+        Ocean.spawnBurst(t.color, pts >= 85 ? 52 : 30, pts >= 60);
       }
-      if (t.pts >= 85) {
-        gsap.fromTo('#screen-play', { x: -5 }, { x: 0, duration: 0.36, ease: 'elastic.out(1.4, 0.25)' });
+      if (pts >= 60) {
+        gsap.fromTo(krill, { rotation: 0 }, { rotation: 360, duration: 0.72, ease: 'back.out(1.4)' });
       }
-      // Pop the newly filled progress pip
+      if (pts >= 85) {
+        gsap.fromTo('#screen-play', { x: -6 }, { x: 0, duration: 0.42, ease: 'elastic.out(1.4, 0.25)' });
+      }
+
+      if (newScore > oldScore) {
+        counters.s = oldScore;
+        gsap.to(counters, {
+          s: newScore,
+          duration: 0.58,
+          ease: 'power2.out',
+          onUpdate: () => { scoreEl.textContent = String(Math.round(counters.s)); },
+          onComplete: () => { scoreEl.textContent = String(newScore); }
+        });
+        gsap.fromTo(scoreEl, { scale: 1.32 }, { scale: 1, duration: 0.46, ease: 'back.out(2)' });
+      }
+      gsap.fromTo(depthEl, { scale: 1.18 }, { scale: 1, duration: 0.36, ease: 'back.out(1.8)' });
+
       const pips = document.querySelectorAll('#hud-dots .ds-dot');
       const idx = Game.results.length - 1;
       if (pips[idx]) {
-        gsap.fromTo(pips[idx], { scale: 1.9 }, { scale: 1, duration: 0.42, ease: 'back.out(2.2)' });
+        gsap.fromTo(pips[idx], { scale: 2.0 }, { scale: 1, duration: 0.48, ease: 'back.out(2.2)' });
       }
-      // Pop HUD depth/score glow
-      gsap.fromTo([depthEl, scoreEl], { scale: 1.2 }, { scale: 1, duration: 0.34, ease: 'back.out(1.8)' });
 
-      // Choreographed Landed Panel entrance
+      const panel = document.getElementById('landed-panel');
       const icon = document.getElementById('landed-icon');
       const tierEl = document.getElementById('landed-tier');
       const ansEl = document.getElementById('landed-answer');
@@ -2738,19 +3068,27 @@ const Anim = {
       const btnEl = document.getElementById('btn-next-round');
       const items = [tierEl, ansEl, ptsEl, flvEl, ...(factEl.style.display !== 'none' ? [factEl] : []), btnEl];
 
-      gsap.fromTo(icon, { scale: 0.2, y: -24, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.48, ease: 'back.out(2.1)' });
-      gsap.fromTo(items, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.34, stagger: 0.055, ease: 'power3.out', delay: 0.08 });
+      gsap.fromTo(panel, { y: 22, scale: 0.86, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.78, ease: 'back.out(1.65)' });
+      gsap.fromTo(icon, { scale: 0.25, y: -22, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.55, ease: 'back.out(2.1)' });
+      gsap.fromTo(items, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.06, ease: 'power3.out', delay: 0.1 });
     });
 
     this.activeTl = tl;
   },
 
   surfaceToDone() {
-    if (typeof gsap === 'undefined') { Ocean.depth = 0; return; }
+    document.getElementById('preview-pill').classList.remove('active');
+    document.getElementById('sink-chip').classList.remove('active');
+    if (typeof gsap === 'undefined') {
+      Ocean.depth = 0;
+      Ocean.waterlineRatio = 0.51;
+      return;
+    }
     this.killActive();
     Ocean.clearTierLines();
     Ocean.isDiving = false;
-    gsap.to(Ocean, { depth: 0, duration: 0.95, ease: 'power3.inOut' });
+    gsap.killTweensOf(Ocean);
+    gsap.to(Ocean, { depth: 0, waterlineRatio: 0.51, duration: 0.95, ease: 'power3.inOut' });
 
     // Stagger end-of-dive sections
     const tl = gsap.timeline({ delay: 0.08 });
@@ -2985,7 +3323,7 @@ const Store = {
     bestEndless: 0,
     streak: 0,
     seenIds: [],
-    settings: { timer: 25, crt: 1, autocorrect: 1, sound: 1 }
+    settings: { timer: 25, preview: 1, crt: 1, autocorrect: 1, sound: 1 }
   },
   load() {
     try {
@@ -3018,7 +3356,7 @@ const Game = {
   timerLimit: 25,
   timeLeft: 25,
   timerInterval: null,
-  phase: 'start', // 'start' | 'prompt' | 'landed' | 'done'
+  phase: 'start', // 'start' | 'preview' | 'prompt' | 'diving' | 'landed' | 'done'
   pendingSuggestion: null,
 
   getPool(packId) {
@@ -3066,6 +3404,8 @@ const Game = {
     this.airTanks = 3;
     this.results = [];
     this.pendingSuggestion = null;
+    this.phase = 'preview';
+    clearInterval(this.timerInterval);
 
     if (this.mode === 'endless') {
       const pool = this.getPool(this.pack);
@@ -3078,18 +3418,29 @@ const Game = {
 
     Ocean.depth = 0;
     Ocean.targetDepth = 0;
+    Ocean.waterlineRatio = 0.51;
     Ocean.clearTierLines();
+
+    // Prevent stale prompt flash while surface-to-abyss transition opens
+    document.getElementById('prompt-card').classList.add('hidden');
+    document.getElementById('landed-panel').classList.remove('active');
+    document.getElementById('dock-wrap').classList.add('hidden');
+    document.getElementById('preview-pill').classList.remove('active');
+    document.getElementById('sink-chip').classList.remove('active');
+
     document.body.classList.add('playing');
     this.showScreen('screen-play');
-    this.updateKrillPose('play');
-    Anim.enterPlayHUD();
-    this.startRound();
+    this.renderHUD();
+    Anim.beginDescent(() => {
+      if (this.phase === 'start') return;
+      this.startRound();
+    });
   },
 
   startRound() {
-    this.phase = 'prompt';
     this.pendingSuggestion = null;
     clearInterval(this.timerInterval);
+    Ocean.clearTierLines();
 
     // If endless deck ran out, reshuffle seamlessly
     if (this.roundIdx >= this.deck.length) {
@@ -3111,7 +3462,9 @@ const Game = {
       Store.save();
     }
 
-    // Update HUD
+    // Update HUD & Prompt Card
+    const usePreview = !!Store.data.settings.preview;
+    this.phase = usePreview ? 'preview' : 'prompt';
     this.renderHUD();
     const total = this.mode === 'endless' ? '∞' : this.deck.length;
     document.getElementById('card-eyebrow').textContent = `PROMPT ${this.roundIdx + 1} OF ${total}`;
@@ -3126,24 +3479,38 @@ const Game = {
       hintEl.style.display = 'none';
     }
 
-    // Show card & input dock, hide reveal
     document.getElementById('prompt-card').classList.remove('hidden');
     document.getElementById('landed-panel').classList.remove('active');
-    document.getElementById('dock-wrap').classList.remove('hidden');
     document.getElementById('correction-pill').classList.remove('active');
     document.getElementById('reject-pill').classList.remove('active');
     document.getElementById('input-dock').classList.remove('hot');
     document.getElementById('edge-hot').classList.remove('active');
     document.getElementById('krill-actor').classList.remove('hot', 'diving');
-    Anim.enterPrompt();
 
     const inp = document.getElementById('answer-input');
     inp.value = '';
+    inp.disabled = usePreview;
+    this.syncDiveButton();
+
+    this.timeLeft = this.timerLimit;
+    this.renderTimer();
+
+    Anim.enterPromptWithPreview(
+      usePreview,
+      (n) => { SFX.previewTick(n); },
+      () => { this.activatePromptInput(); }
+    );
+  },
+
+  activatePromptInput() {
+    if (this.phase !== 'preview' && this.phase !== 'prompt') return;
+    this.phase = 'prompt';
+    const inp = document.getElementById('answer-input');
     inp.disabled = false;
     inp.focus();
     this.syncDiveButton();
 
-    // Start countdown timer
+    clearInterval(this.timerInterval);
     this.timeLeft = this.timerLimit;
     this.renderTimer();
     if (this.timerLimit > 0) {
@@ -3164,6 +3531,12 @@ const Game = {
         }
       }, 60);
     }
+  },
+
+  skipPreview() {
+    if (this.phase !== 'preview') return;
+    SFX.click();
+    Anim.skipPreview(() => this.activatePromptInput());
   },
 
   renderTimer() {
@@ -3198,9 +3571,9 @@ const Game = {
     krill.classList.toggle('hot', isHot);
   },
 
-  renderHUD() {
+  renderHUD(skipScore = false) {
     document.getElementById('hud-depth').textContent = `${this.depth.toLocaleString()}m`;
-    document.getElementById('hud-score').textContent = String(this.score);
+    if (!skipScore) document.getElementById('hud-score').textContent = String(this.score);
 
     const dots = document.getElementById('hud-dots');
     const meta = document.getElementById('hud-prompt-meta');
@@ -3287,6 +3660,7 @@ const Game = {
     document.getElementById('edge-hot').classList.remove('active');
     document.getElementById('input-dock').classList.remove('hot');
     document.getElementById('krill-actor').classList.remove('hot');
+    document.getElementById('answer-input').disabled = true;
 
     const p = this.deck[this.roundIdx];
     const t = TIERS[tierKey] || TIERS.miss;
@@ -3310,11 +3684,12 @@ const Game = {
       meters: sinkMeters
     });
 
-    SFX.dive(t.pts);
+    SFX.plunge(t.pts);
 
-    Anim.playDescent(oldDepth, this.depth, oldScore, this.score, tierKey, () => {
+    const chipLabel = displayAnswer || rawInput || 'MISS';
+    Anim.playWeightedDescent(oldDepth, this.depth, oldScore, this.score, tierKey, chipLabel, () => {
       this.phase = 'landed';
-      this.renderHUD();
+      this.renderHUD(typeof gsap !== 'undefined' && this.score > oldScore);
 
       document.getElementById('landed-icon').innerHTML = renderTierIconSVG(tierKey, 78);
       const tierEl = document.getElementById('landed-tier');
@@ -3361,6 +3736,12 @@ const Game = {
     if (isLast) {
       this.finishDive();
     } else {
+      const crt = document.querySelector('.ds-crt');
+      if (crt) {
+        crt.classList.remove('zap');
+        void crt.offsetWidth;
+        crt.classList.add('zap');
+      }
       this.roundIdx++;
       this.startRound();
     }
@@ -3393,12 +3774,12 @@ const Game = {
   },
 
   renderDoneScreen() {
-    document.getElementById('done-mini-logo').innerHTML = renderPixelLogoSVG('KRILLION', { px: 3, gap: 1, cls: 'done-mini-logo' });
+    document.getElementById('done-mini-logo').innerHTML = renderHeroTitleHTML('KRILLION', 'ds-mini-title');
     const modeLabel = this.mode === 'archive' ? this.archiveKey.toUpperCase()
                     : this.mode === 'endless' ? `ENDLESS DIVE · ${this.results.length} PROMPTS`
                     : `UNLIMITED DIVE #${this.diveNumber} COMPLETE`;
     document.getElementById('done-complete-tag').textContent = modeLabel;
-    document.getElementById('done-score-mount').innerHTML = renderPixelLogoSVG(String(this.score), { px: 7, gap: 2, chromatic: false, cls: 'done-score-svg' });
+    document.getElementById('done-score-mount').innerHTML = `<div class="done-score-num">${this.score}</div>`;
     document.getElementById('done-depth-tag').textContent = `-${this.depth.toLocaleString()}m`;
     document.getElementById('done-krill-badge').innerHTML = renderKrillSVG(Store.data.skin);
 
@@ -3438,7 +3819,7 @@ const Game = {
     const step = maxScale <= 700 ? 100 : Math.ceil(maxScale / 7 / 100) * 100;
     for (let v = 0; v <= maxScale; v += step) {
       const tx = padL + (v / maxScale) * plotW;
-      ticks += `<text x="${tx}" y="126" fill="#5e789e" font-size="10" text-anchor="middle" font-family="Courier New, monospace">${v}</text>`;
+      ticks += `<text x="${tx}" y="126" fill="#5e789e" font-size="14" text-anchor="middle" font-family="VT323, ui-monospace, monospace">${v}</text>`;
     }
     bellSvg.innerHTML = `
       <defs>
@@ -3453,7 +3834,7 @@ const Game = {
       <g id="bell-you-group">
         <line x1="${youX}" y1="${youY}" x2="${youX}" y2="${baseY}" stroke="#ff5d8f" stroke-width="2"/>
         <circle cx="${youX}" cy="${youY}" r="4.5" fill="#ff5d8f"/>
-        <text x="${youX}" y="136" fill="#ff5d8f" font-size="10" font-weight="700" text-anchor="middle" font-family="Courier New, monospace">YOU</text>
+        <text x="${youX}" y="137" fill="#ff5d8f" font-size="14" text-anchor="middle" font-family="VT323, ui-monospace, monospace">YOU</text>
       </g>
       ${ticks}
     `;
@@ -3467,7 +3848,7 @@ const Game = {
     [0, 25, 50, 75, 100].forEach(v => {
       const y = chartT + (v / 100) * (chartB - chartT);
       logHTML += `<line x1="${chartL}" y1="${y}" x2="${chartR}" y2="${y}" stroke="#1c2f4d" stroke-dasharray="3 4"/>`;
-      logHTML += `<text x="${chartL - 6}" y="${y + 3}" fill="#5e789e" font-size="9" text-anchor="end" font-family="Courier New, monospace">${v === 0 ? '0' : '-' + v}</text>`;
+      logHTML += `<text x="${chartL - 6}" y="${y + 4}" fill="#5e789e" font-size="13" text-anchor="end" font-family="VT323, ui-monospace, monospace">${v === 0 ? '0' : '-' + v}</text>`;
     });
     shownResults.forEach((r, i) => {
       const x = chartL + ((i + 0.5) / cols) * (chartR - chartL);
@@ -3475,7 +3856,7 @@ const Game = {
       const t = TIERS[r.tier] || TIERS.miss;
       logHTML += `<line class="tether-line" x1="${x}" y1="${chartT}" x2="${x}" y2="${y}" data-y2="${y}" stroke="${t.color}" stroke-opacity="0.6" stroke-width="1.5"/>`;
       logHTML += `<circle class="tether-node" cx="${x}" cy="${y}" r="5.5" fill="${t.color}" style="filter:drop-shadow(0 0 6px ${t.color})"/>`;
-      logHTML += `<text x="${x}" y="${chartB + 14}" fill="#5e789e" font-size="9" text-anchor="middle" font-family="Courier New, monospace">${i + 1}</text>`;
+      logHTML += `<text x="${x}" y="${chartB + 15}" fill="#5e789e" font-size="13" text-anchor="middle" font-family="VT323, ui-monospace, monospace">${i + 1}</text>`;
     });
     logSvg.innerHTML = logHTML;
 
@@ -3558,13 +3939,13 @@ const Game = {
           const et = TIERS[e.tier];
           const isMine = r.answer && normalizeStr(r.answer) === e.norm;
           return `<div class="catch-ans-row ${isMine ? 'mine' : ''}">
-            <span>${escapeHTML(e.display)}${isMine ? ' <b style="color:#4de3ff">(YOU)</b>' : ''}</span>
-            <span style="color:${et.color};font-weight:700">+${et.pts}</span>
+            <span>${escapeHTML(e.display)}${isMine ? ' <span style="color:#4de3ff">(YOU)</span>' : ''}</span>
+            <span style="color:${et.color}">+${et.pts}</span>
           </div>`;
         }).join('');
-        listWrap.innerHTML = rows || '<div style="padding:10px;color:#5c769c;font-size:12px">No matching answers in this filter.</div>';
+        listWrap.innerHTML = rows || '<div style="padding:10px;color:#5c769c;font-size:17px">No matching answers in this filter.</div>';
         if (filtered.length > limit) {
-          listWrap.innerHTML += `<div style="padding:6px;text-align:center;color:#5c769c;font-size:11px">Showing ${limit} of ${filtered.length} — use search to filter</div>`;
+          listWrap.innerHTML += `<div style="padding:6px;text-align:center;color:#5c769c;font-size:15px">Showing ${limit} of ${filtered.length} — use search to filter</div>`;
         }
       }
 
@@ -3622,12 +4003,20 @@ const Game = {
   goHome() {
     this.phase = 'start';
     clearInterval(this.timerInterval);
+    Anim.killActive();
     document.body.classList.remove('playing');
     document.getElementById('edge-hot').classList.remove('active');
+    document.getElementById('preview-pill').classList.remove('active');
+    document.getElementById('sink-chip').classList.remove('active');
     Ocean.clearTierLines();
     Ocean.isDiving = false;
-    if (typeof gsap !== 'undefined') gsap.to(Ocean, { depth: 0, duration: 0.7, ease: 'power3.inOut' });
-    else Ocean.depth = 0;
+    if (typeof gsap !== 'undefined') {
+      gsap.killTweensOf(Ocean);
+      gsap.to(Ocean, { depth: 0, waterlineRatio: 0.51, duration: 0.72, ease: 'power3.inOut' });
+    } else {
+      Ocean.depth = 0;
+      Ocean.waterlineRatio = 0.51;
+    }
     this.updateKrillPose('start');
     this.showScreen('screen-start');
     syncStartModeUI();
@@ -3824,6 +4213,7 @@ function renderSettingsModal() {
     document.querySelectorAll(`#${groupId} .seg-btn`).forEach(b => b.classList.toggle('active', b.dataset.val === String(val)));
   };
   setActive('set-timer-group', s.timer);
+  setActive('set-preview-group', s.preview);
   setActive('set-crt-group', s.crt);
   setActive('set-auto-group', s.autocorrect);
   setActive('set-sound-group', s.sound);
@@ -3834,8 +4224,8 @@ function boot() {
   Store.load();
   Ocean.init();
 
-  // Mount chromatic pixel hero logo
-  document.getElementById('hero-logo-mount').innerHTML = renderPixelLogoSVG('KRILLION', { px: 9, gap: 2, cls: 'hero-title-svg' });
+  // Mount chromatic VT323 hero logo
+  document.getElementById('hero-logo-mount').innerHTML = renderHeroTitleHTML('KRILLION', 'ds-title');
 
   // Count total answers dynamically for badge
   let totalAns = 0;
@@ -3932,6 +4322,7 @@ function boot() {
     });
   };
   bindSeg('set-timer-group', 'timer', () => syncStartModeUI());
+  bindSeg('set-preview-group', 'preview');
   bindSeg('set-crt-group', 'crt', (v) => document.body.classList.toggle('no-crt', !v));
   bindSeg('set-auto-group', 'autocorrect');
   bindSeg('set-sound-group', 'sound', (v) => { SFX.enabled = !!v; syncPersistentUI(); });
@@ -3943,6 +4334,7 @@ function boot() {
   });
 
   // Gameplay input events
+  document.getElementById('preview-pill').addEventListener('click', () => Game.skipPreview());
   const inp = document.getElementById('answer-input');
   inp.addEventListener('input', () => {
     Game.syncDiveButton();
@@ -3960,9 +4352,12 @@ function boot() {
   document.getElementById('btn-pass').addEventListener('click', () => Game.passRound());
   document.getElementById('btn-next-round').addEventListener('click', () => Game.nextRound());
 
-  // Keyboard shortcut on landed reveal
+  // Keyboard shortcuts during read preview and landed reveal
   window.addEventListener('keydown', (e) => {
-    if (Game.phase === 'landed' && (e.key === 'Enter' || e.key === ' ')) {
+    if (Game.phase === 'preview' && e.key === ' ' && !document.querySelector('.modal-backdrop.open, .drawer-backdrop.open')) {
+      e.preventDefault();
+      Game.skipPreview();
+    } else if (Game.phase === 'landed' && (e.key === 'Enter' || e.key === ' ')) {
       if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
       e.preventDefault();
       Game.nextRound();

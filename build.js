@@ -50,19 +50,33 @@ const cleaned = rawPrompts.map(item => {
 
 const template = fs.readFileSync(path.join(__dirname, 'src/template.html'), 'utf8');
 const gsapMin = fs.readFileSync(path.join(__dirname, 'vendor/gsap.min.js'), 'utf8').replace(/<\/script>/gi, '<\\/script>');
+const vt323LatinB64 = fs.readFileSync(path.join(__dirname, 'vendor/fonts/vt323-latin-400-normal.woff2')).toString('base64');
+const vt323LatinExtB64 = fs.readFileSync(path.join(__dirname, 'vendor/fonts/vt323-latin-ext-400-normal.woff2')).toString('base64');
+const fontsCss = [
+  `/* vt323-latin-ext-400-normal */`,
+  `@font-face { font-family: 'VT323'; font-style: normal; font-display: block; font-weight: 400; src: url(data:font/woff2;base64,${vt323LatinExtB64}) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }`,
+  `/* vt323-latin-400-normal */`,
+  `@font-face { font-family: 'VT323'; font-style: normal; font-display: block; font-weight: 400; src: url(data:font/woff2;base64,${vt323LatinB64}) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }`
+].join('\n');
+
 const marker = '/*__PROMPTS_JSON__*/[]';
 const gsapMarker = '/*__GSAP_JS__*/';
-if (!template.includes(marker) || !template.includes(gsapMarker)) {
+const fontsMarker = '/*__FONTS_CSS__*/';
+if (!template.includes(marker) || !template.includes(gsapMarker) || !template.includes(fontsMarker)) {
   throw new Error('Marker(s) not found in template.html');
 }
 
 const jsonStr = JSON.stringify(cleaned).replace(/<\/script>/gi, '<\\/script>');
-const finalHtml = template.replace(gsapMarker, () => gsapMin).replace(marker, () => jsonStr);
+const finalHtml = template
+  .replace(fontsMarker, () => fontsCss)
+  .replace(gsapMarker, () => gsapMin)
+  .replace(marker, () => jsonStr);
 
 const outPath = path.join(__dirname, 'index.html');
 fs.writeFileSync(outPath, finalHtml, 'utf8');
 
 console.log(`Built ${outPath}`);
 console.log(`Prompts: ${cleaned.length}`);
+console.log(`Fonts CSS inline: ${(fontsCss.length / 1024).toFixed(1)} KB`);
 console.log(`GSAP inline: ${(gsapMin.length / 1024).toFixed(1)} KB`);
 console.log(`File size: ${(finalHtml.length / 1024).toFixed(1)} KB`);
